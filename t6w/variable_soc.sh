@@ -26,7 +26,7 @@ declare -a BLX_SRC_FOLDER=("bl2/core"		\
 			   "bl2/ree"		\
 			   "bl2/tee"		\
 			   "bl31/bl31_2.12/src"	\
-			   "bl32/bl32_3.18/src"	\
+			   "bl32/bl32_4.4/src"	\
 			   "NULL"		\
 			   "bl30/src_ao"	\
 			   "bl33")
@@ -37,7 +37,7 @@ declare -a BLX_BIN_FOLDER=("bl2/bin"		\
 			   "bl2/bin"		\
 			   "bl2/bin"		\
 			   "bl31/bl31_2.12/bin"	\
-			   "bl32/bl32_3.18/bin"\
+			   "bl32/bl32_4.4/bin"\
 			   "bl40/bin"		\
 			   "bl30/bin_ao")
 
@@ -166,7 +166,7 @@ CHIPSET_TEMPLATES_PATH="soc/templates"
 CONFIG_DDR_FW=0
 DDR_FW_NAME="aml_ddr.fw"
 
-#CONFIG_NEED_BL32=y
+CONFIG_NEED_BL32=y
 ADVANCED_BOOTLOADER=1
 
 declare CONFIG_RTOS_SDK_ENABLE=1
