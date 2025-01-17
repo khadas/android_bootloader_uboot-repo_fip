@@ -25,7 +25,7 @@ declare -a BLX_SRC_FOLDER=("bl2/core"		\
 			   "bl2/ree"		\
 			   "bl2/ree"		\
 			   "bl2/tee"		\
-			   "bl31/bl31_2.7/src"	\
+			   "bl31/bl31_2.12/src"	\
 			   "bl32/bl32_3.18/src"	\
 			   "NULL"		\
 			   "bl30/src_ao"	\
@@ -36,7 +36,7 @@ declare -a BLX_BIN_FOLDER=("bl2/bin"		\
 			   "bl2/bin"		\
 			   "bl2/bin"		\
 			   "bl2/bin"		\
-			   "bl31/bl31_2.7/bin"	\
+			   "bl31/bl31_2.12/bin"	\
 			   "bl32/bl32_3.18/bin"\
 			   "bl40/bin"		\
 			   "bl30/bin_ao")

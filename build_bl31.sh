@@ -3,10 +3,13 @@
 
 # these soc use old bl31 code, others use new one
 declare -a BL31_OLD_VER_SOC_LIST=("gxb" "gxtvbb" "gxl" "txl")
-declare -a BL31_VER2_7_SOC_LIST=("t3x" "a4" "s1a" "s7" "s7d" "s6" "t6d" "t6w")
+declare -a BL31_VER2_7_SOC_LIST=("t3x" "a4" "s1a" "s7" "s7d" "s6" "t6d")
+declare -a BL31_VER2_12_SOC_LIST=("t6w")
+declare BL31_V2_12_SRC_FOLDER="bl31/bl31_2.12/src"
 declare BL31_V2_7_SRC_FOLDER="bl31/bl31_2.7/src"
 declare BL31_V1_3_SRC_FOLDER="bl31/bl31_1.3/src"
 declare BL31_V1_0_SRC_FOLDER="bl31/bl31_1.0/src"
+declare BL31_V2_12_BIN_FOLDER="bl31/bl31_2.12/bin"
 declare BL31_V2_7_BIN_FOLDER="bl31/bl31_2.7/bin"
 declare BL31_V1_3_BIN_FOLDER="bl31/bl31_1.3/bin"
 declare BL31_V1_0_BIN_FOLDER="bl31/bl31_1.0/bin"
@@ -117,6 +120,11 @@ function check_bl31_ver() {
 		ver=2
 	fi
 	done
+	for soc_list in ${!BL31_VER2_12_SOC_LIST[@]}; do
+	if [ "$1" == "${BL31_VER2_12_SOC_LIST[${soc_list}]}" ]; then
+		ver=3
+	fi
+	done
 	echo "check_bl31_ver soc=$1"
 	echo "check_bl31_ver ver=$ver"
 	return ${ver}
@@ -135,7 +143,12 @@ function switch_bl31() {
 	check_bl31_ver $1
 	version=$?
 
-	if [ ${version} == 2 ]; then
+	if [ ${version} == 3 ]; then
+		echo "check bl31 ver: use v2.12"
+		BLX_SRC_FOLDER[$bl31_index]=${BL31_V2_12_SRC_FOLDER}
+		BLX_BIN_FOLDER[$bl31_index]=${BL31_V2_12_BIN_FOLDER}
+
+	elif [ ${version} == 2 ]; then
 		echo "check bl31 ver: use v2.7"
 		BLX_SRC_FOLDER[$bl31_index]=${BL31_V2_7_SRC_FOLDER}
 		BLX_BIN_FOLDER[$bl31_index]=${BL31_V2_7_BIN_FOLDER}
