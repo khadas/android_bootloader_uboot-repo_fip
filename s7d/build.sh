@@ -634,13 +634,68 @@ function build_fip() {
 	return
 }
 
-function rename_blx_remove_sig_scheme() {
+function convert_and_rename_blx() {
 	# Remove dv/cs sig scheme extension because some places don't use BLX_BIN_NAME
 	for loop in ${!BLX_NAME[@]}; do
-		f="${BUILD_PATH}/${BLX_BIN_NAME[$loop]}"
-		cleaned="${f%.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}}"
+		local f="${BUILD_PATH}/${BLX_BIN_NAME[$loop]}"
+		local cleaned="${f%.rsa-mldsa.${CS_SIGNING_SCHEME}}"
+		if [ -f "$cleaned" ]; then
+			# Cleaned filename exists. Skip
+			continue
+		fi
 		if [ -f "$f" ] && [ "$f" != "$cleaned" ]; then
-			mv "$f" "$cleaned" -f
+			if [ "${DV_SIGNING_SCHEME}" == "rsa" ]; then
+				# Convert layout from rsa-mldsa to rsa for DV
+				local cmd
+				local in_arg
+				local out_arg
+				local cs_algo_arg
+				case "${BLX_NAME[$loop]}" in
+					bl2)
+						cmd=("create-boot-blobs"
+							"--scs-family=s7d")
+						in_arg=--infile-blob-bb1st-ref
+						out_arg=--outfile-bb1st
+						;;
+					bl2e|bl2x|bl30|bl31|bl32|bl40)
+						case "${BLX_NAME[$loop]}" in
+							bl2e|bl2x)
+								cmd=("create-boot-blobs"
+									"--scs-family=s7d")
+								;;
+							*)
+								cmd=("create-device-fip"
+									"--header-layout=mini")
+								;;
+						esac
+						in_arg=--infile-blob-${BLX_NAME[$loop]}
+						out_arg=--outfile-blob-${BLX_NAME[$loop]}
+						;;
+					*)
+						echo "Error: Unhandled BLX_NAME"
+						exit 1 ;;
+				esac
+				case "${CS_SIGNING_SCHEME}" in
+					rsa) cs_algo_arg="rsa,none" ;;
+					rsa-mldsa) cs_algo_arg="rsa,mldsa-draft1" ;;
+					*) echo "Error: CS_SIGNING_SCHEME $CS_SIGNING_SCHEME"
+						exit 1 ;;
+				esac
+				./${FIP_FOLDER}${CUR_SOC}/binary-tool/acpu-imagetool "${cmd[@]}" \
+						--chipset-authen-algorithm=$cs_algo_arg \
+						--device-authen-algorithm=rsa,none \
+						--blobin-device-authen-algorithm=rsa,mldsa-draft1 \
+						${in_arg}="$f" \
+						${out_arg}="$cleaned"
+				ret_arg=$?
+				if [ $ret_arg -ne 0 ]; then
+					echo Error: acpu-imagetool returned error $ret_arg
+					exit 1
+				fi
+			else
+				# Rename only
+				mv "$f" "$cleaned" -f
+			fi
 		fi
 	done
 }
@@ -655,6 +710,9 @@ function process_blx() {
 		if [ "NULL" != "${BLX_RAWBIN_NAME[$loop]}" ] && \
 			[ -n "${BLX_RAWBIN_NAME[$loop]}" ] && \
 			[ -f ${BUILD_PATH}/${BLX_RAWBIN_NAME[$loop]} ]; then
+			# blx signed output filename is without rsa-mldsa.rsa suffix because it does
+			# not need to be converted.
+			local output="${BUILD_PATH}/${BLX_BIN_NAME[$loop]%.rsa-mldsa.${CS_SIGNING_SCHEME}}"
 			if [ -n "${CONFIG_FORMER_SIGN}" ]; then
 					if [ ${BLX_NAME[$loop]} == "bl2" ]; then
 					./${FIP_FOLDER}${CUR_SOC}/bin/gen-merge-bin.sh --input0 ${BUILD_PATH}/chip_acs.bin --size0 ${CHIPACS_SIZE} \
@@ -674,7 +732,7 @@ function process_blx() {
 						fi
 					fi
 					./${FIP_FOLDER}${CUR_SOC}/bin/sign-blx.sh --blxname ${BLX_NAME[$loop]} --input ${BUILD_PATH}/${BLX_RAWBIN_NAME[$loop]} \
-						--output ${BUILD_PATH}/${BLX_BIN_NAME[$loop]} --chipset_name ${CHIPSET_NAME} --chipset_variant ${CHIPSET_VARIANT} \
+						--output $output --chipset_name ${CHIPSET_NAME} --chipset_variant ${CHIPSET_VARIANT} \
 						--key_type ${AMLOGIC_KEY_TYPE} --soc ${CUR_SOC} --chip_acs ${BUILD_PATH}/chip_acs.bin --ddr_type ${DDRFW_TYPE} \
 						--dv-sig-scheme $DV_SIGNING_SCHEME --cs-sig-scheme $CS_SIGNING_SCHEME --extra_args "bl2e_size=${BL2E_PAYLOAD_SIZE}"
 			else
@@ -684,7 +742,7 @@ function process_blx() {
 							--input1 ${BUILD_PATH}/ddrfw_data.bin --size1 ${DDRFW_SIZE} --output ${BUILD_PATH}/chip_acs.bin
 						fi
 						/usr/bin/python3 ./sign.py --type ${BLX_NAME[$loop]} --in ${BUILD_PATH}/${BLX_RAWBIN_NAME[$loop]} \
-							--out ${BUILD_PATH}/${BLX_BIN_NAME[$loop]} --chip ${CHIPSET_NAME}  --chipVariant ${CHIPSET_VARIANT} \
+							--out $output --chip ${CHIPSET_NAME}  --chipVariant ${CHIPSET_VARIANT} \
 							--keyType ${AMLOGIC_KEY_TYPE}  --chipAcsFile ${BUILD_PATH}/chip_acs.bin --ddrType ${DDRFW_TYPE} \
 							--dvSigScheme $DV_SIGNING_SCHEME --csSigScheme $CS_SIGNING_SCHEME --extraArgs "bl2e_size=${BL2E_PAYLOAD_SIZE}"
 					else
@@ -693,7 +751,7 @@ function process_blx() {
 							--input1 ${BUILD_PATH}/ddrfw_data.bin --size1 ${DDRFW_SIZE} --output ${BUILD_PATH}/chip_acs.bin
 						fi
 						/usr/bin/python3 ./${FIP_FOLDER}/jenkins_sign.py --type ${BLX_NAME[$loop]} --in ${BUILD_PATH}/${BLX_RAWBIN_NAME[$loop]} \
-							--out ${BUILD_PATH}/${BLX_BIN_NAME[$loop]} --chip ${CHIPSET_NAME} --chipVariant ${CHIPSET_VARIANT} --keyType ${AMLOGIC_KEY_TYPE} \
+							--out $output --chip ${CHIPSET_NAME} --chipVariant ${CHIPSET_VARIANT} --keyType ${AMLOGIC_KEY_TYPE} \
 							--chipAcsFile ${BUILD_PATH}/chip_acs.bin --ddrType ${DDRFW_TYPE} \
 							--dvSigScheme $DV_SIGNING_SCHEME --csSigScheme $CS_SIGNING_SCHEME --extraArgs "bl2e_size=${BL2E_PAYLOAD_SIZE}"
 					fi
@@ -701,14 +759,13 @@ function process_blx() {
 		fi
 	done
 
-	if [ ! -f ${BUILD_PATH}/blob-bl40.bin.signed ]; then
+	if [ ! -f ${BUILD_PATH}/blob-bl40.bin.signed.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME} ] ||
+			[ ! -f ${BUILD_PATH}/blob-bl40.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME} ]; then
 		echo "Warning: local bl40"
-		cp bl40/bin/${CUR_SOC}/${BLX_BIN_SUB_CHIP}/blob-bl40.bin.signed.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME} ${BUILD_PATH}
+		cp bl40/bin/${CUR_SOC}/${BLX_BIN_SUB_CHIP}/blob-bl40.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME} ${BUILD_PATH}
 	fi
 
-
-	# Remove sig scheme because some parts of the script doesn't use BLX_BIN_NAME
-	rename_blx_remove_sig_scheme
+	convert_and_rename_blx
 
 	if [ ! -f ${BUILD_PATH}/device_acs.bin ]; then
 		echo "dev acs params not exist !"
@@ -725,8 +782,9 @@ function process_blx() {
 		dd if=${BUILD_PATH}/device_acs.bin of=${BUILD_PATH}/dvinit-params.bin conv=notrunc &> /dev/null
 	fi
 
-	./${FIP_FOLDER}${CUR_SOC}/bin/add-dvinit-params.sh ${BUILD_PATH}/bb1st.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/blob-bl2e.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/dvinit-params.bin ${BUILD_PATH}/bb1st.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed ${CUR_SOC}
-	./${FIP_FOLDER}${CUR_SOC}/bin/add-dvinit-params.sh ${BUILD_PATH}/bb1st.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/blob-bl2e.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/dvinit-params.bin ${BUILD_PATH}/bb1st.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed ${CUR_SOC}
+	template="$CHIPSET_TEMPLATES_PATH/$CONFIG_SOC_NAME/$CHIPSET_NAME/bb1st.bin.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}"
+	./${FIP_FOLDER}${CUR_SOC}/bin/add-dvinit-params.sh "${template}" ${BUILD_PATH}/bb1st.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/blob-bl2e.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/dvinit-params.bin ${BUILD_PATH}/bb1st.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed ${CUR_SOC}
+	./${FIP_FOLDER}${CUR_SOC}/bin/add-dvinit-params.sh "${template}" ${BUILD_PATH}/bb1st.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/blob-bl2e.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/dvinit-params.bin ${BUILD_PATH}/bb1st.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed ${CUR_SOC}
 
 	# fix size for BL30 128KB
 	if [ -f ${BUILD_PATH}/bl30.bin ]; then
@@ -831,8 +889,7 @@ function copy_other_soc() {
 	# device acs params parse for ddr timing
 	#./${FIP_FOLDER}parse ${BUILD_PATH}/device_acs.bin
 
-	# Remove sig scheme because some parts of the script does not use BLX_BIN_NAME
-	rename_blx_remove_sig_scheme
+	convert_and_rename_blx
 }
 
 function package() {
