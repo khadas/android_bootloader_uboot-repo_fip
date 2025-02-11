@@ -243,7 +243,6 @@ function update_bin_path() {
 		if [ "${BLX_NAME[$loop]}" == "${BLX_NAME_GLB[$1]}" ]; then
 			dbg "Update BIN_PATH[$loop]=$2"
 			BIN_PATH[$loop]=$2
-			break
 		fi
 	done
 }
