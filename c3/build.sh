@@ -482,6 +482,8 @@ function mk_uboot() {
 
 	bootloader="${output_images}/u-boot.bin${storage_type_suffix}${postfix}"
 	sdcard_image="${output_images}/u-boot.bin.sd.bin${postfix}"
+	spl="${BUILD_FOLDER}/spl.bin"
+	tpl="${BUILD_FOLDER}/tpl.bin"
 
 	#fake ddr fip 256KB
 	ddr_fip="${input_payloads}/ddr-fip.bin"
@@ -565,6 +567,15 @@ function mk_uboot() {
 	mv -f ${file_info_cfg}.sha256 ${file_info_cfg}
 
 	dd if=${file_info_cfg} of=${bootloader} bs=512 seek=332 conv=notrunc status=none
+
+	if [ ${storage_type_suffix} == ".sto" ]; then
+		echo "generate spl and tpl bin"
+		#generate spl.bin
+		dd if=${bootloader} of=${spl} bs=${nPayloadOffset} count=1 conv=notrunc status=none
+
+		#generate tpl.bin
+		cp ${device_fip} ${tpl} -f
+	fi
 
 	if [ ${storage_type_suffix} == ".sto" ]; then
 		echo "Image SDCARD"
