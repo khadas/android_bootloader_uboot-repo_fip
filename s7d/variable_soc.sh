@@ -54,11 +54,21 @@ declare -a BLX_BIN_NAME=("bl2.bin.sto"	\
 			    "bl40.bin"		\
 			    "NULL")
 
+elif [ -n "$CHIPSET_VARIANT_SUFFIX" ]; then
+declare -a BLX_BIN_NAME=("bb1st.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}"     \
+			 "bb1st.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}"     \
+			 "blob-bl2e.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}" \
+			 "blob-bl2e.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}" \
+			 "blob-bl2x.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}"                              \
+			 "blob-bl31.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}"                              \
+			 "blob-bl32.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}"                              \
+			 "blob-bl40.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}"                              \
+			 "bl30.bin")
 else
-declare -a BLX_BIN_NAME=("bb1st.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}"     \
-			 "bb1st.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}"     \
-			 "blob-bl2e.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}" \
-			 "blob-bl2e.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}" \
+declare -a BLX_BIN_NAME=("bb1st.sto.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}"     \
+			 "bb1st.usb.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}"     \
+			 "blob-bl2e.sto.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}" \
+			 "blob-bl2e.usb.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}" \
 			 "blob-bl2x.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}"                              \
 			 "blob-bl31.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}"                              \
 			 "blob-bl32.bin.signed.rsa-mldsa.${CS_SIGNING_SCHEME}"                              \

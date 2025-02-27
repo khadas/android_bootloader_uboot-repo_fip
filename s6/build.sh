@@ -643,6 +643,17 @@ function convert_and_rename_blx() {
 	for loop in ${!BLX_NAME[@]}; do
 		local f="${BUILD_PATH}/${BLX_BIN_NAME[$loop]}"
 		local cleaned="${f%.rsa-mldsa.${CS_SIGNING_SCHEME}}"
+
+		if [ ! -f "$f" ]; then
+			# Already renamed or build from source. Skip.
+			continue
+		fi
+		if [ -z "${f##*.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}}" ]; then
+			# suffix matches target DV+CS signing scheme. rename it only
+			local cleaned="${f%.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}}"
+			mv "$f" "$cleaned" -f -v
+			continue
+		fi
 		if [ -f "$cleaned" ]; then
 			# Cleaned filename exists. Skip
 			continue
@@ -699,7 +710,7 @@ function convert_and_rename_blx() {
 				fi
 			else
 				# Rename only
-				mv "$f" "$cleaned" -f
+				mv "$f" "$cleaned" -f -v
 			fi
 		fi
 	done
@@ -789,7 +800,13 @@ function process_blx() {
 	fi
 
 	template="$CHIPSET_TEMPLATES_PATH/$CONFIG_SOC_NAME/$CHIPSET_NAME/bb1st.bin.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}"
+	if [ -n "$CHIPSET_VARIANT_SUFFIX" ]; then
+		template="${BUILD_PATH}/bb1st.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed"
+	fi
 	./${FIP_FOLDER}${CUR_SOC}/bin/add-dvinit-params.sh "${template}" ${BUILD_PATH}/bb1st.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/blob-bl2e.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/dvinit-params.bin ${BUILD_PATH}/bb1st.sto${CHIPSET_VARIANT_SUFFIX}.bin.signed ${CUR_SOC}
+	if [ -n "$CHIPSET_VARIANT_SUFFIX" ]; then
+		template="${BUILD_PATH}/bb1st.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed"
+	fi
 	./${FIP_FOLDER}${CUR_SOC}/bin/add-dvinit-params.sh "${template}" ${BUILD_PATH}/bb1st.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/blob-bl2e.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed ${BUILD_PATH}/dvinit-params.bin ${BUILD_PATH}/bb1st.usb${CHIPSET_VARIANT_SUFFIX}.bin.signed ${CUR_SOC}
 
 	# fix size for BL30 128KB
