@@ -640,10 +640,15 @@ function build_fip() {
 
 function convert_and_rename_blx() {
 	# Remove dv/cs sig scheme extension because some places don't use BLX_BIN_NAME
-	for loop in ${!BLX_NAME[@]}; do
+	for loop in "${!BLX_NAME[@]}"; do
 		local f="${BUILD_PATH}/${BLX_BIN_NAME[$loop]}"
 		local cleaned="${f%.rsa-mldsa.${CS_SIGNING_SCHEME}}"
 
+		if [ ! -f "$f" ]; then
+			# BLX_BIN_NAME doesn't exist, try with target scheme suffix"
+			# in case user provided binaries
+			f="${f%.rsa-mldsa.${CS_SIGNING_SCHEME}}.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}"
+		fi
 		if [ ! -f "$f" ]; then
 			# Already renamed or build from source. Skip.
 			continue

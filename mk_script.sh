@@ -152,6 +152,28 @@ function build_blx_src() {
 	fi
 }
 
+# Checks if original filename should be kept when copying BIN_PATH to
+# FIP_BUILD_FOLDER or if BLX_BIN_NAME should be used.
+# s7d and s6 need to keep the original filename in some cases.
+# $1: CUR_SOC
+# $2: filename from BIN_PATH
+# Returns 0 for true, 1 for false
+function should_keep_filename() {
+	local cur_soc="$1"
+	local f="$2"
+	case "$cur_soc" in
+		s7d|s6) ;;
+		*) return 1;;
+	esac
+
+	# Simply check for suffix. Doesn't handle everything though.
+	local pattern="(\.rsa|\.rsa-mldsa){2}$"
+    if [[ $f =~ $pattern ]]; then
+		return 0
+	fi
+	return 1
+}
+
 function build_blx() {
 	# build each blx
 
@@ -181,9 +203,17 @@ function build_blx() {
 				if [ "y" == "${CONFIG_FIP_IMG_SUPPORT}" ] && \
 				   [ -n "${BLX_IMG_NAME[$loop]}" ] && \
 				   [ "NULL" != "${BLX_IMG_NAME[$loop]}" ]; then
-					cp ${BIN_PATH[$loop]} ${FIP_BUILD_FOLDER}/${BLX_IMG_NAME[$loop]} -f
+					if should_keep_filename ${CUR_SOC} ${BIN_PATH[$loop]}; then
+						cp ${BIN_PATH[$loop]} ${FIP_BUILD_FOLDER}/ -f
+					else
+						cp ${BIN_PATH[$loop]} ${FIP_BUILD_FOLDER}/${BLX_IMG_NAME[$loop]} -f
+					fi
 				elif [[ -n "${BLX_IMG_NAME[$loop]}" && "NULL" != "${BLX_BIN_NAME[$loop]}" ]]; then
-					cp ${BIN_PATH[$loop]} ${FIP_BUILD_FOLDER}/${BLX_BIN_NAME[$loop]} -f
+					if should_keep_filename ${CUR_SOC} ${BIN_PATH[$loop]}; then
+						cp ${BIN_PATH[$loop]} ${FIP_BUILD_FOLDER}/ -f
+					else
+						cp ${BIN_PATH[$loop]} ${FIP_BUILD_FOLDER}/${BLX_BIN_NAME[$loop]} -f
+					fi
 				else
 					cp ${BIN_PATH[$loop]} ${FIP_BUILD_FOLDER} -f
 				fi
