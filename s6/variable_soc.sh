@@ -195,6 +195,8 @@ elif [ "${BL30_SELECT}" == "s6_bq208" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bq208_s905d5"
 elif [ "${BL30_SELECT}" == "s6_bq209" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bq209_s905d5"
+elif [ "${BL30_SELECT}" == "s6_raman_ai" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="raman_ai_s905x5"
 else
 	declare CONFIG_BOARD_PACKAGE_NAME="s6_skt"
 fi
