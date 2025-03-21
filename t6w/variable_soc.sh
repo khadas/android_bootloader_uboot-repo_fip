@@ -172,10 +172,14 @@ ADVANCED_BOOTLOADER=1
 declare CONFIG_RTOS_SDK_ENABLE=1
 declare CONFIG_SOC_NAME="t6w"
 
-if [ "${BL30_SELECT}" == "t6w_xxx01" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="xxx01_xxx"
-elif [ "${BL30_SELECT}" == "t6w_xxx09" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="xxx09_xxx"
+if [ "${BL30_SELECT}" == "t6w_bs301" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="bs301_t963d5"
+elif [ "${BL30_SELECT}" == "t6w_bs309" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="bs309_t963d5"
+elif [ "${BL30_SELECT}" == "t6w_bs311" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="bs311_t963d5"
+elif [ "${BL30_SELECT}" == "t6w_bs319" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="bs319_t963d5"
 else
 	declare CONFIG_BOARD_PACKAGE_NAME="t6w_skt"
 fi
