@@ -41,7 +41,7 @@ Usage: $(basename $0) --help | --version
 		$(basename $0)
 		--key-dir <key-dir> \\
 		{--rsa-size [2048 | 4096]} \\
-		{--sig-scheme [rsa-only | rsa-mldsa-hybrid | mldsa-only]} \\
+		--sig-scheme [rsa-only | rsa-mldsa-hybrid] \\
 		{--ml-dsa-level [2 | 3 | 5]} \\
 		{--project <project-name>} \\
 		--template-dir  <template-dir> \\
@@ -61,7 +61,7 @@ output_dir=""
 device_soc="s7d"
 scs_family="s7d"
 ml_dsa_level="3"
-sig_scheme="rsa"
+sig_scheme=""
 sig_scheme_full="rsa"
 template_layout="rsa"
 prefix="none"

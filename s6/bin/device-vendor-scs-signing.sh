@@ -219,7 +219,7 @@ Usage: $(basename $0) --help | --version
        $(basename $0)
 		--key-dir <key-dir> \\
 		--project <project-name> \\
-		{--sig-scheme [rsa-only | rsa-mldsa-hybrid | mldsa-only]} \\
+		{--sig-scheme [rsa-only | rsa-mldsa-hybrid]} \\
 		--input-dir  <input-dir> \\
 		{--input-package  <input-package>} \\
 		{--rootkey-index [0 | 1 | 2 | 3]} \\
@@ -238,7 +238,7 @@ rootkey_index=0
 chipset_variant=""
 arb_config=""
 output_dir=""
-sig_scheme="rsa-mldsa"
+sig_scheme=""
 BL33_BIN_SIZE="1572864"
 
 parse_main() {
@@ -354,15 +354,22 @@ if [ -z "${output_dir}" ]; then
 	usage
 fi
 
+if [ -z "${sig_scheme}" ]; then
+	if [ -d ${key_dir}/boot-blobs/rsa ]; then
+		sig_scheme=rsa
+	elif [ -d ${key_dir}/boot-blobs/rsa-mldsa ]; then
+		sig_scheme=rsa-mldsa
+	else
+		usage
+	fi
+fi
+
 case "$sig_scheme" in
 	rsa|rsa-only)
 		sig_scheme=rsa
 		;;
 	rsa-mldsa|rsa-mldsa-hybrid)
 		sig_scheme=rsa-mldsa
-		;;
-	mldsa|mldsa-only)
-		sig_scheme=mldsa
 		;;
 	*) usage ;;
 esac
@@ -377,6 +384,9 @@ else
 	${EXEC_BASEDIR}/add-device-keys-bl33.sh --add-device-keys --key-dir ${key_dir} --project ${part} --sig-scheme ${sig_scheme} \
 		--input ${input_dir}/bl33-payload.bin --output ${input_dir}/bl33-payload.bin
 fi
+
+#	${EXEC_BASEDIR}/convert-blob-blx.sh --convert-blob-blx --sig-scheme ${sig_scheme} --input-dir ${input_dir} \
+#		--chipset-variant-suffix ${chipset_variant_suffix}
 
 fw_arb_cfg=${arb_config}
 if [ -s "${fw_arb_cfg}" ]; then

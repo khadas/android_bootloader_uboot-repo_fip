@@ -27,6 +27,7 @@ Usage: $(basename $0) --help
 
        $(basename $0) --sign-kernel	\\
 		--key-dir <key-dir> \\
+		{--sig-scheme [rsa-only | rsa-mldsa-hybrid]} \\
 		--project <project-name> \\
 		--input  <input img> \\
 		{--rootkey-index [0 | 1 | 2 | 3]} \\
@@ -235,7 +236,7 @@ sign_kernel() {
     local part=""
     local rootkey_index=0
     local output=""
-    local sig_scheme="rsa-mldsa"
+    local sig_scheme=""
     local rsakey=""
     local aeskey=""
     local aesiv=$TMP/aesiv.bin
@@ -294,18 +295,25 @@ sign_kernel() {
         echo Error: Missing output file option --output; exit 1;
     fi
 
-case "$sig_scheme" in
-	rsa|rsa-only)
-		sig_scheme=rsa
-		;;
-	rsa-mldsa|rsa-mldsa-hybrid)
-		sig_scheme=rsa-mldsa
-		;;
-	mldsa|mldsa-only)
-		sig_scheme=mldsa
-		;;
-	*) usage ;;
-esac
+    if [ -z "${sig_scheme}" ]; then
+        if [ -d ${key_dir}/boot-blobs/rsa ]; then
+            sig_scheme=rsa
+        elif [ -d ${key_dir}/boot-blobs/rsa-mldsa ]; then
+            sig_scheme=rsa-mldsa
+        else
+            usage
+        fi
+    fi
+
+    case "$sig_scheme" in
+        rsa|rsa-only)
+            sig_scheme=rsa
+            ;;
+        rsa-mldsa|rsa-mldsa-hybrid)
+            sig_scheme=rsa-mldsa
+            ;;
+        *) usage ;;
+    esac
 
     rsakey=$(readlink -f ${key_dir})/fip/${sig_scheme}/${part}/trustchain-${rootkey_index}/key/krnl-level-3-rsa-priv.pem
     check_file "RSA key" "${rsakey}"

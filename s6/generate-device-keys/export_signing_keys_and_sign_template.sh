@@ -40,6 +40,7 @@ Usage: $(basename $0) --help | --version
 
        $(basename $0)
 		--key-dir <key-dir> \\
+		{--sig-scheme [rsa-only | rsa-mldsa-hybrid]} \\
 		{--project <project-name>} \\
 		--template-dir  <template-dir> \\
 		--rootkey-index [0 | 1 | 2 | 3] \\
@@ -59,7 +60,7 @@ boot_blobs_arb_args=
 device_fip_arb_args=
 device_soc="s6"
 scs_family="s7d"
-sig_scheme="rsa-mldsa"
+sig_scheme=""
 template_layout="rsa-mldsa"
 
 parse_main() {
@@ -145,6 +146,29 @@ fi
 if [ -z "$output_dir" ]; then
 	usage
 fi
+
+if [ -z "${sig_scheme}" ]; then
+	if [ -d ${key_dir}/boot-blobs/rsa ]; then
+		sig_scheme=rsa
+	elif [ -d ${key_dir}/boot-blobs/rsa-mldsa ]; then
+		sig_scheme=rsa-mldsa
+	else
+		usage
+	fi
+fi
+
+case "$sig_scheme" in
+	rsa|rsa-only)
+		sig_scheme=rsa
+		;;
+	rsa-mldsa|rsa-mldsa-hybrid)
+		sig_scheme=rsa-mldsa
+		;;
+	mldsa|mldsa-only)
+		sig_scheme=mldsa
+		;;
+	*) usage ;;
+esac
 
 if [ -s "${arb_config}" ]; then
     source ${arb_config}
