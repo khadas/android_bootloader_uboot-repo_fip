@@ -4,7 +4,7 @@
 # these soc use old bl31 code, others use new one
 declare -a BL31_OLD_VER_SOC_LIST=("gxb" "gxtvbb" "gxl" "txl")
 declare -a BL31_VER2_7_SOC_LIST=("t3x" "a4" "s1a" "s7" "s7d" "s6" "t6d")
-declare -a BL31_VER2_12_SOC_LIST=("t6w")
+declare -a BL31_VER2_12_SOC_LIST=("t6w" "t6x")
 declare BL31_V2_12_SRC_FOLDER="bl31/bl31_2.12/src"
 declare BL31_V2_7_SRC_FOLDER="bl31/bl31_2.7/src"
 declare BL31_V1_3_SRC_FOLDER="bl31/bl31_1.3/src"
