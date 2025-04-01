@@ -175,14 +175,10 @@ CONFIG_NEED_BL32=y
 ADVANCED_BOOTLOADER=1
 
 declare CONFIG_RTOS_SDK_ENABLE=1
-declare CONFIG_SOC_NAME="t6d"
+declare CONFIG_SOC_NAME="t6x"
 
-if [ "${BL30_SELECT}" == "t6d_br301" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="br301_t950d5"
-elif [ "${BL30_SELECT}" == "t6d_br309" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="br309_t950d5"
-elif [ "${BL30_SELECT}" == "t6d_t335" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="t335_t950d5"
+if [ "${BL30_SELECT}" == "t6x_xxx" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="xxx_xxx"
 else
-	declare CONFIG_BOARD_PACKAGE_NAME="t6d_skt"
+	declare CONFIG_BOARD_PACKAGE_NAME="t6x_pxp"
 fi
