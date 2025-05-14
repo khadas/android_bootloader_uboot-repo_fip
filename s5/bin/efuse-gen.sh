@@ -145,9 +145,9 @@ function generate_efuse_device_pattern() {
         echo "efuse_obj set FEAT_ENABLE_DEVICE_LVLX_PUBRSA_PROT 01" >> $patt_text
         echo "efuse_obj set FEAT_ENABLE_DEVICE_VENDOR_SIG 01" >> $patt_text
         echo "efuse_obj set FEAT_ENABLE_DEVICE_SCS_SIG 01" >> $patt_text
-    fi
-    if [ "$disable_device_aes_crypto" != "true" ]; then
-        echo "efuse_obj set FEAT_ENABLE_DEVICE_PROT 01" >> $patt_text
+        if [ "$disable_device_aes_crypto" != "true" ]; then
+            echo "efuse_obj set FEAT_ENABLE_DEVICE_PROT 01" >> $patt_text
+        fi
     fi
 
     if [ "$enable_usb_password" == "true" ]; then
