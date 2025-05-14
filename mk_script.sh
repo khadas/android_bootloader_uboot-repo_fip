@@ -488,7 +488,7 @@ function parser() {
 				return ;;
 			# SCRIPT_ARG_CHIPSET_VARIANT is used in source variable
 			# soc, so should add first
-			--chip-varient)
+			--chip-variant)
 				SCRIPT_ARG_CHIPSET_VARIANT="${argv[$i]}"
 				export SCRIPT_ARG_CHIPSET_VARIANT
 				continue ;;

@@ -42,7 +42,7 @@ function init_vari() {
 		CHIPSET_NAME=`echo ${BLX_BIN_SUB_CHIP} | tr 'A-Z' 'a-z'`
 	fi
 
-	# script can use chipset varient to override config varient
+	# script can use chipset variant to override config variant
 	if [ -n "${SCRIPT_ARG_CHIPSET_VARIANT}" ]; then
 		CHIPSET_VARIANT="${SCRIPT_ARG_CHIPSET_VARIANT}"
 		CHIPSET_VARIANT_SUFFIX=".${CHIPSET_VARIANT}"

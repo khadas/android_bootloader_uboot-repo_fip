@@ -56,7 +56,7 @@ function export_variables() {
 }
 
 declare serverAddr="https://10.68.11.138"
-declare -a  COMPILE_PARA_LIST=("--h" "--help" "--config" "--chip-varient" "--check-compile" \
+declare -a  COMPILE_PARA_LIST=("--h" "--help" "--config" "--chip-variant" "--check-compile" \
 			"--cov" "--cov-high" "--enable-ramdump" "--uasan" "--enable-bl33z" \
 			"--disable-bl33z" "--compress-bl2e" "--chipid" "--build-version" \
 			"--ab-update" "--hdmitx-only" "--clean" "--noverbose" \

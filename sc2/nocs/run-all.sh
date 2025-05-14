@@ -114,7 +114,7 @@ then
 else		#//build usb and sto mode u-boot
 	sed -i 's/\/\/#define\ CONFIG_AML_SIGNED_UBOOT.*/'#define\ CONFIG_AML_SIGNED_UBOOT\ \ \ 1'/' bl33/v2019/board/amlogic/configs/$1.h
 	sed -i 's/#define\ CONFIG_AML_SIGNED_UBOOT /\/\/#define\ CONFIG_AML_SIGNED_UBOOT /' bl33/v2019/board/amlogic/configs/$1.h
-	./mk $1 --chip-varient nocs-prod --former-sign $2
+	./mk $1 --chip-variant nocs-prod --former-sign $2
 	cd ./fip/sc2/nocs
 	./run-pre.sh
 	cd -
