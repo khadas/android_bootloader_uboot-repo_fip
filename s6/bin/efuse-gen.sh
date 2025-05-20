@@ -51,6 +51,7 @@ usage() {
 Usage: $(basename $0) --help
        $(basename $0) --version
        $(basename $0) [--device-roothash device_roothash.bin] \\
+		      [--dfu-device-roothash dfu-device_roothash.bin] \\
                       [--dvgk dvgk.bin] \\
                       [--dvuk dvuk.bin] \\
                       [--enable-usb-password true] \\
@@ -64,6 +65,8 @@ Usage: $(basename $0) --help
                       -o device-scs-id.efuse
        $(basename $0) --device-vendor-segid vend_id_value \\
                       -o device-vendor-id.efuse
+       $(basename $0) --ta-segid ta_segid_value \\
+                      -o ta_segid.efuse
 EOF
     exit 1
 }
@@ -87,6 +90,8 @@ function generate_efuse_device_pattern() {
                 dvuk="${argv[$i]}" ;;
 			--device-roothash)
                 device_roothash="${argv[$i]}" ;;
+			--dfu-device-roothash)
+                dfu_roothash="${argv[$i]}" ;;
             --enable-usb-password)
                 enable_usb_password="${argv[$i]}" ;;
             --enable-dif-password)
@@ -126,12 +131,20 @@ function generate_efuse_device_pattern() {
 		echo "efuse_obj lock DVUK" >> $patt_text
     fi
 
+	if [ "$dfu_roothash" != "" ]; then
+		keyinfo="$(xxd -p -c 32 $dfu_roothash)"
+		echo "efuse_obj set HASH_DFU_DEVICE_ROOTCERT $keyinfo" >> $patt_text
+		echo "efuse_obj lock HASH_DFU_DEVICE_ROOTCERT" >> $patt_text
+	fi
+
     if [ "$device_roothash" != "" ]; then
 		keyinfo="$(xxd -p -c 32 $device_roothash)"
         echo "efuse_obj set HASH_NORMAL_DEVICE_ROOTCERT $keyinfo" >> $patt_text
 		echo "efuse_obj lock HASH_NORMAL_DEVICE_ROOTCERT" >> $patt_text
+		if [ "$dfu_roothash" == "" ]; then
 		echo "efuse_obj set HASH_DFU_DEVICE_ROOTCERT $keyinfo" >> $patt_text
 		echo "efuse_obj lock HASH_DFU_DEVICE_ROOTCERT" >> $patt_text
+		fi
     fi
 
     if [ "$enable_device_vendor_scs" == "true" ]; then
@@ -279,6 +292,46 @@ function generate_vendor_id_pattern() {
 	cp $patt_text $output
     rm -f $patt_text
 }
+function generate_ta_segid_pattern() {
+    local argv=("$@")
+    local i=0
+
+	local patt_text=$(mktemp --tmpdir)
+
+    # Parse args
+    i=0
+    while [ $i -lt $# ]; do
+        arg="${argv[$i]}"
+        #echo "i=$i argv[$i]=${argv[$i]}"
+        i=$((i + 1))
+        case "$arg" in
+            --ta-segid)
+                ta_segid_value="${argv[$i]}" ;;
+           -o)
+                output="${argv[$i]}" ;;
+            *)
+                echo "Unknown option $arg"; exit 1
+                ;;
+        esac
+        i=$((i + 1))
+    done
+
+    # Verify args
+    if [ -z "$output" ]; then echo Error: Missing output file option -o; exit 1; fi
+
+    if [ -z $ta_segid_value ]; then
+        echo Error: invalid ta_segid_value
+        exit 1
+    fi
+
+    v=$(printf %08x $ta_segid_value)
+    id_info=${v:6:2}${v:4:2}${v:2:2}${v:0:2}
+    echo "efuse_obj set NAGRA_TA_SEGID $id_info" >> $patt_text
+	echo "efuse_obj lock NAGRA_TA_SEGID" >> $patt_text
+
+	cp $patt_text $output
+    rm -f $patt_text
+}
 
 parse_main() {
     case "$@" in
@@ -296,6 +349,9 @@ parse_main() {
             ;;
         *--device-scs-segid*)
             generate_mkt_id_pattern "$@"
+            ;;
+        *--ta-segid*)
+            generate_ta_segid_pattern "$@"
             ;;
         *-o*)
             generate_efuse_device_pattern "$@"

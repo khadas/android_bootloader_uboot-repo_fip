@@ -58,6 +58,8 @@ size=""
 template_dir=""
 rootkey_index=0
 output_dir=""
+external_dvgk=""
+EXTERNAL_LVL1CERT_EPKS=""
 device_soc="s6"
 scs_family="s7d"
 ml_dsa_level="3"
@@ -108,6 +110,13 @@ parse_main() {
 				;;
 			--ml-dsa-level)
 				ml_dsa_level="${argv[$i]}"
+				;;
+			--external-dvgk)
+				external_dvgk="${argv[$i]}"
+				;;
+			--external_lvl1cert_epks)
+				EXTERNAL_LVL1CERT_EPKS="${argv[$i]}"
+				export EXTERNAL_LVL1CERT_EPKS
 				;;
 			--template-dir)
 				template_dir="${argv[$i]}"
@@ -199,13 +208,17 @@ ${EXEC_BASEDIR}/bin/gen_scs_keys.sh --key-dir "$key_dir" --sig-scheme $sig_schem
 ${EXEC_BASEDIR}/bin/gen_scs_keys.sh --key-dir "$key_dir" --sig-scheme $sig_scheme --prefix $prefix --stage fip --rsa-size "$size" --ml-dsa-level $ml_dsa_level --ml-dsa-version draft1 --project "$part" --link-lvl3-to-lvl2-file 1
 
 mkdir -p "$key_dir"/root/dvgk/"$part"
+if [ ! -z ${external_dvgk} ]; then
+	echo ==== use external dvgk ${external_dvgk} ====
+	${EXEC_BASEDIR}/bin/derive_device_aes_rootkey.sh --key-dir "$key_dir" --mrk-bin ${external_dvgk} --mrk-name DVGK --project "$part"
+else
 ${EXEC_BASEDIR}/bin/dvgk_gen.sh "$key_dir"/root/dvgk/"$part"/dvgk
 
 mkdir -p "$key_dir"/root/dvuk/"$part"
 ${EXEC_BASEDIR}/bin/dvuk_gen.sh "$key_dir"/root/dvuk/"$part"/dvuk
 
 ${EXEC_BASEDIR}/bin/derive_device_aes_rootkey.sh --key-dir "$key_dir" --mrk-bin "$key_dir"/root/dvgk/"$part"/dvgk.bin --mrk-name DVGK --project "$part"
-
+fi
 
 ${EXEC_BASEDIR}/bin/gen_scs_root_hash.sh --rootkey-index $rootkey_index --key-dir "$key_dir" --trust-chain device-vendor --project "$part" --device-soc "$device_soc" --template-dir "$template_dir" --sig-scheme $sig_scheme --ml-dsa-version draft1 --scs-family $scs_family --template-layout $template_layout --fip-header-layout mini $create_boot_blobs_args --ops create-boot-blobs
 ${EXEC_BASEDIR}/bin/gen_scs_root_hash.sh --rootkey-index $rootkey_index --key-dir "$key_dir" --trust-chain device-vendor --project "$part" --device-soc "$device_soc" --template-dir "$template_dir" --sig-scheme $sig_scheme --ml-dsa-version draft1 --scs-family $scs_family --template-layout $template_layout --fip-header-layout mini --ops create-device-fip
