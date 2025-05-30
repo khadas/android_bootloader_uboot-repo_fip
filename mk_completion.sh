@@ -13,7 +13,7 @@ __mk() {
 	case "$prev" in
 	./mk)
 		COMPREPLY=( $( compgen -W "$(ls ${BL33_DEFCFG1}/ ${BL33_DEFCFG2}/ \
-			${BL33_DEFCFG3}/ 2>/dev/null |sed -n '/_defconfig/p;'|sed 's/_defconfig//g') " -- $cur) )
+			${BL33_DEFCFG3}/ ${BL33_DEFCFG4}/ 2>/dev/null |sed -n '/_defconfig/p;'|sed 's/_defconfig//g') " -- $cur) )
 
 		if [[ -z $COMPREPLY ]]; then
 			#echo "not generating COMPREPLY or not in bootloader"
