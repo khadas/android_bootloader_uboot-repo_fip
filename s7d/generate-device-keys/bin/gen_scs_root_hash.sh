@@ -659,6 +659,8 @@ if [ "${scs_family}" != "" ]; then
 fi
 
 COMMON_CREATE_DEVICE_FIP_ARGS+=" --header-layout=${FIP_HEADER_LAYOUT}"
+#v1.3.0-test12 support 3 sizes of bl30: 94208, 90112, default 65536
+COMMON_CREATE_DEVICE_FIP_ARGS+=" --size-payload-bl30=94208"
 
 ### Input: payloads ###
 #BB1ST_ARGS="${BB1ST_ARGS} --infile-bl2-payload=${BASEDIR_PAYLOAD}/bl2-payload.bin"

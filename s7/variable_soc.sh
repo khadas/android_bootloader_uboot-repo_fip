@@ -75,7 +75,7 @@ declare -a BLX_BIN_SIZE=("206848"	\
 			 "102400"	\
 			 "NULL")
 
-declare BL30_BIN_SIZE="65536"
+declare BL30_BIN_SIZE="94208"	# 92k
 declare BL33_BIN_SIZE="1572864"
 declare DEV_ACS_BIN_SIZE="8192"
 declare -a BLX_RAWBIN_NAME=("bl2.bin.sto"	\

@@ -281,6 +281,8 @@ BB1ST_ARGS="${BB1ST_ARGS} --outfile-protkey-krnl=${BASEDIR_OUTPUT_PROTKEY}/genke
 
 ### full Device FIP Header
 BB1ST_ARGS="${BB1ST_ARGS} --header-layout=full"
+#v1.2.8 support 4 sizes of bl30: 94208, 90112, 69632, default 65536
+BB1ST_ARGS+=" --size-payload-bl30=94208"
 
 echo ${TOOLS_ARGS}
 

@@ -294,6 +294,7 @@ function mk_devfip() {
 			--infile-bl33-payload=${payload}/bl33.bin \
 			--outfile-device-fip=${output}/device-fip.bin \
 			--header-layout=mini \
+			--size-payload-bl30=${BL30_BIN_SIZE}	\
 			--chipset-authen-algorithm=rsa,none \
 			--device-authen-algorithm=rsa,none
 
@@ -681,7 +682,8 @@ function convert_and_rename_blx() {
 								;;
 							*)
 								cmd=("create-device-fip"
-									"--header-layout=mini")
+									"--header-layout=mini"
+									"--size-payload-bl30=${BL30_BIN_SIZE}")
 								;;
 						esac
 						in_arg=--infile-blob-${BLX_NAME[$loop]}

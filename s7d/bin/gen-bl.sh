@@ -49,6 +49,8 @@ EXEC_ARGS="${EXEC_ARGS} --infile-blob-bl32=${BASEDIR_INPUT_BLOB}/blob-bl32.bin.s
 
 ### Features, flags and switches ###
 EXEC_ARGS="${EXEC_ARGS} --header-layout=mini"
+#v1.3.0-test12 support 3 sizes of bl30: 94208, 90112, default 65536
+EXEC_ARGS="${EXEC_ARGS} --size-payload-bl30=94208"
 if [ "$CS_SIGNING_SCHEME" == "rsa" ]; then
   EXEC_ARGS="${EXEC_ARGS} --chipset-authen-algorithm=rsa,none"
 elif [ "$CS_SIGNING_SCHEME" == "rsa-mldsa" ]; then
