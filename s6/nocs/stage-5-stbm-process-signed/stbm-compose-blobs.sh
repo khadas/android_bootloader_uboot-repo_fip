@@ -40,14 +40,15 @@ mkdir -p output/
 ### 1st Boot Blob ###
 ${ACPU_IMAGETOOL} create-boot-blobs \
     --scs-family=s7d \
+    --device-authen-algorithm=rsa,none \
+    --chipset-authen-algorithm=rsa,mldsa-draft1 \
     --infile-template-bb1st=${FIN_BB1ST_BIN} \
-    --infile-blob-bl2e=${FIN_BLOB_BL2E} \
     --infile-aes256-device-rootkey-2=${AESKEY_ROOT_BASEDIR}/aes256-device-rootkey-bootstage-2.bin \
     --switch-device-sign-blob=0 \
     --feature-enable-device-lvl1-pubrsa-prot \
     --feature-enable-device-lvlx-pubrsa-prot \
-    --chipset-authen-algorithm=rsa,mldsa-draft1 \
-    --device-authen-algorithm=rsa,none \
+    --infile-blob-bl2e=${FIN_BLOB_BL2E} \
+    --outfile-blob-bl2e=${FOUT_BLOB_BL2E}	\
     --outfile-bb1st=${FOUT_BB1ST_BIN}
 
 dd status=none iflag=skip_bytes,count_bytes \
@@ -64,6 +65,8 @@ dd status=none iflag=skip_bytes,count_bytes \
         of=${FOUT_BB1ST_BIN} \
         seek=$(( 0x6380 ))
 
+dd if=${FOUT_BB1ST_BIN} bs=1 count=$((0x3d5c0)) |sha256sum | cut -d' ' -f1 | xxd -r -p |	\
+	dd bs=1 seek=$((0x3d5c0)) of=${FOUT_BB1ST_BIN}
 ### Blob BL2E ###
 cp -adv ${FIN_BLOB_BL2E} ${FOUT_BLOB_BL2E}
 

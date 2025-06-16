@@ -46,13 +46,14 @@ mkdir -p "./intermediate/"
 
 ### Prepare 1st Boot Blob ###
 ${ACPU_IMAGETOOL} create-boot-blobs \
-	--chipset-authen-algorithm=rsa,mldsa-draft1 \
-	--device-authen-algorithm=rsa,none \
     --scs-family=s7d ${BLOBS_ARGS}	\
+    --device-authen-algorithm=rsa,none \
+    --chipset-authen-algorithm=rsa,mldsa-draft1 \
     --infile-template-bb1st=${FIN_BB1ST_BIN} \
-    --infile-blob-bl2e=${FIN_BLOB_BL2E} \
     --infile-pubkey-device-lvl2cert=${DEVICE_KEYS_BASEDIR}/boot-blobs/rsa/${PRJ}/trustchain-0/key/level-2-rsa-pub.pem \
     --infile-epks-device-lvl2cert=${DEVICE_KEYS_BASEDIR}/boot-blobs/rsa/${PRJ}/trustchain-0/epk/lvl2cert-epks.bin \
+    --infile-blob-bl2e=${FIN_BLOB_BL2E} \
+    --outfile-blob-bl2e=${FOUT_BLOB_BL2E}	\
     --outfile-bb1st=${FOUT_BB1ST_BIN}
 
 ### Copy BLOB BL2E ###

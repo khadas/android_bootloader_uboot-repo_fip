@@ -1,6 +1,7 @@
 #!/bin/bash
 
-set -e
+set -eu
+set -o pipefail
 
 # Uncomment following line for debugging
 # set -x
@@ -16,7 +17,76 @@ check_bootloader_builddir
 #
 
 #Offsets
+
+OFFSET_DV_LVL1_CERT=$(( 0x5c00 ))
+
+OFFSET_EXTPARAMS=$(( 0x6300 ))
+OFFSET_EXTPARAMS_FEAT_FLAGS=$(( ${OFFSET_EXTPARAMS} + 0x10 ))
+OFFSET_EXTPARAMS_SZ_SCS_TOTAL_AREA=$(( ${OFFSET_EXTPARAMS} + 0x40 ))
+
+OFFSET_DV_LVL2_CERT=$(( ${OFFSET_EXTPARAMS} + 0x80 ))
+
+OFFSET_BLOB_BL2_DV_SIGDATA=$(( 0x3d3b0 ))
+
 OFFSET_BLOB_BL2E=$(( 266 * 1024 ))
+
+## Defaults
+
+
+#
+# Functions
+#
+
+hack_fill_size_a_duid() {
+  ## Offset is not updated yet, shall not be used
+  /bin/false
+  echo "44424c4b 5f504159 4c4f4144 5f454e44 \
+        389ef7f2 62554596 f252f041 d100944a \
+        00000000 ffffffff 00000000 ffffffff" \
+    | xxd -ps -r \
+    | dd iflag=count_bytes oflag=seek_bytes conv=notrunc status=none\
+        seek=$(( 0x51810 )) \
+        of=$1
+}
+
+function clear_feat_flags() {
+  fname=$1
+  dd iflag=count_bytes oflag=seek_bytes \
+     conv=notrunc status=none \
+     count=16 \
+     seek=${OFFSET_EXTPARAMS_FEAT_FLAGS} \
+     if="/dev/zero" \
+     of="${fname}" \
+  ; echo -n
+}
+
+function set_feat_flag() {
+  fname=$1
+  bit_pos=$2
+
+  byte_pos=$(( ${bit_pos} / 8 ))
+  bit_val=$(( 1 << $(( ${bit_pos} - ${byte_pos} * 8 )) ))
+  bit_mask=$(( 0xFF ^ ${bit_val} ))
+
+  ## Retrieve
+  val="0x$(dd iflag=skip_bytes,count_bytes status=none \
+              skip=$(( ${OFFSET_EXTPARAMS_FEAT_FLAGS} + ${byte_pos} )) count=1 \
+              if=${fname} \
+           | xxd -ps)" \
+  ; echo -n
+  ## Update
+  val=$(( $val | ${bit_val} ))
+  ## Write-back
+  printf '%02x' $val | xxd -ps -r \
+    | dd iflag=count_bytes oflag=seek_bytes conv=notrunc status=none \
+         count=1 seek=$(( ${OFFSET_EXTPARAMS_FEAT_FLAGS} + ${byte_pos} )) \
+         of=$1 \
+  ; echo -n
+}
+
+#
+# Main
+#
 
 # Input files
 FIN_BB1ST_BIN="intermediate/bb1st.bin"
@@ -26,49 +96,6 @@ FIN_BLOB_BL2E="intermediate/blob-bl2e.bin"
 FOUT_REFIMG_PREFIX="output/stbmRef"
 FOUT_REFIMG_SUFFIX="Img.bin"
 
-#
-# Functions
-#
-
-function set_flag_fprot_en() {
-  fname=$1
-
-  val="0x$(cat ${fname} \
-          | dd iflag=skip_bytes,count_bytes status=none \
-               skip=$(( 0x631F )) count=1 \
-          | xxd -ps)"
-  val=$(( $val | 0x80 ))
-  printf '%02x' $val | xxd -ps -r \
-    | dd iflag=count_bytes oflag=seek_bytes conv=notrunc status=none \
-         count=1 seek=$(( 0x631F )) \
-         of=$1
-
-}
-
-
-function clr_flag_keypreserve() {
-  fname=$1
-
-  val="0x$(cat ${fname} \
-          | dd iflag=skip_bytes,count_bytes status=none \
-               skip=$(( 0x631F )) count=1 \
-          | xxd -ps)"
-  val=$(( $val & 0xBF ))
-  printf '%02x' $val | xxd -ps -r \
-    | dd iflag=count_bytes oflag=seek_bytes conv=notrunc status=none \
-         count=1 seek=$(( 0x631F )) \
-         of=$1
-
-}
-
-#
-# Main
-#
-
-### Preparation ###
-mkdir -p output/
-
-### Size of BL2E ###
 SZ_BLOB_BL2E=$(stat -c %s -L ${FIN_BLOB_BL2E})
 
 case "${SZ_BLOB_BL2E}" in
@@ -104,8 +131,6 @@ val_scs_total_area=$(( 0x${val_scs_total_area} ))
 
 FOUT_REFIMG_NAME="${FOUT_REFIMG_PREFIX}${FOUT_REFIMG_SUFFIX}"
 
-echo "BL2E: Size ${FOUT_REFIMG_SZNAME}"
-
 # Generate 'refSize?Img.bin'
 
 ## BB1ST
@@ -117,16 +142,15 @@ cat ${FIN_BLOB_BL2E} >> ${FOUT_REFIMG_NAME}
 truncate -s ${val_scs_total_area} ${FOUT_REFIMG_NAME}
 
 # Set flags
-#echo 01 | xxd -ps -r \
-#  | dd iflag=count_bytes oflag=seek_bytes conv=notrunc status=none\
-#      count=1 seek=$(( 0x2010 )) \
-#      of=${FOUT_REFIMG_NAME} \
+clear_feat_flags ${FOUT_REFIMG_NAME}
 
-#if [ "x${CONFIG_FLASHPROT_ENABLE}" == "xy" ]; then
-#  set_flag_fprot_en ${FOUT_REFIMG_NAME}
-#fi
+## FLAG_DISABLE_NAND_PAGE_0_EXT_PARAMS
+set_feat_flag ${FOUT_REFIMG_NAME} 0
 
-clr_flag_keypreserve ${FOUT_REFIMG_NAME}
+if [ "x${CONFIG_FLASHPROT_ENABLE}" == "xy" ]; then
+  ## FLAG_BL2E_FLASHPROT_ENABLE
+  set_feat_flag ${FOUT_REFIMG_NAME} 127
+fi
 
 #
 # Currently FIP script generates 'bb1st.bin', 'blob-bl2e.bin' and 'blob-bl2x'
@@ -140,30 +164,38 @@ clr_flag_keypreserve ${FOUT_REFIMG_NAME}
 
 echo ${_sz_scs_total_area} | xxd -ps -r \
   | dd iflag=count_bytes oflag=seek_bytes conv=notrunc status=none \
-       count=4 seek=$(( 0x6340 )) \
-       of=${FOUT_REFIMG_NAME}
+       count=4 seek=$(( ${OFFSET_EXTPARAMS_SZ_SCS_TOTAL_AREA} )) \
+       of=${FOUT_REFIMG_NAME} \
+; echo -n
 
 # Fill nonces of Device Level-1/2 PubRSA with 0
 dd iflag=count_bytes oflag=seek_bytes conv=notrunc status=none\
-  count=16 seek=$(( 0x5c10 )) \
+  count=16 seek=$(( ${OFFSET_DV_LVL1_CERT} + 0x10 )) \
   if=/dev/zero of=${FOUT_REFIMG_NAME} \
+; echo -n
 
 dd iflag=count_bytes oflag=seek_bytes conv=notrunc status=none\
-  count=16 seek=$(( 0x6390 )) \
-  if=/dev/zero of=${FOUT_REFIMG_NAME}
+  count=16 seek=$(( ${OFFSET_DV_LVL2_CERT} + 0x10 )) \
+  if=/dev/zero of=${FOUT_REFIMG_NAME} \
+; echo -n
+
+### !!! HACK !!! ###
+
+# TestHarness Baseline always copies DUIDs from location of SizeA image
+#hack_fill_size_a_duid ${FOUT_REFIMG_NAME}
 
 # Generate 'sha256partial-bl2.bin'
 FOUT_BL2_PARTIAL="output/sha256partial-bl2.bin"
 
 cat ${FIN_BB1ST_BIN} \
-  | dd iflag=skip_bytes,count_bytes skip=$(( 0x3d3c0 )) count=128 status=none\
+  | dd iflag=skip_bytes,count_bytes skip=$(( ${OFFSET_BLOB_BL2_DV_SIGDATA} + 0x10 )) count=128 status=none \
   > ${FOUT_BL2_PARTIAL}
 
 # Clear SHA256 intermediate data
 
 ##  BLOB BL2
 dd iflag=count_bytes oflag=seek_bytes conv=notrunc status=none \
-   seek=$(( 0x3d3b0 + 0x10 )) count=128 \
+   seek=$(( ${OFFSET_BLOB_BL2_DV_SIGDATA} + 0x10 )) count=128 \
    if=/dev/zero \
    of=${FOUT_REFIMG_NAME} \
 ; echo -n

@@ -745,7 +745,14 @@ if [ $stage == "boot-blobs" ]; then
             ml_dsa_gen $i "${boot_blobs_key_path}/key" "${PREFIX}level-1-${ml_dsa_algo_name} ${PREFIX}level-2-${ml_dsa_algo_name}" $ml_dsa_level
 
             # TODO: Nonce and EK should be separated generated and linked here
-            ek_gen $i "${boot_blobs_key_path}/epk" "${PREFIX}lvl1cert-epks.bin ${PREFIX}lvl2cert-epks.bin"
+
+			if [ ! -z ${EXTERNAL_LVL1CERT_EPKS} ]; then
+				echo ==== use external lvl1 cert-epks ${EXTERNAL_LVL1CERT_EPKS} ====
+				cp ${EXTERNAL_LVL1CERT_EPKS} ${boot_blobs_key_path}/epk/${PREFIX}lvl1cert-epks.bin -rf
+				ek_gen $i "${boot_blobs_key_path}/epk" "${PREFIX}lvl2cert-epks.bin"
+			else
+				ek_gen $i "${boot_blobs_key_path}/epk" "${PREFIX}lvl1cert-epks.bin ${PREFIX}lvl2cert-epks.bin"
+			fi
             nonce_gen $i "${boot_blobs_key_path}/nonce" "${PREFIX}lvl1key-nonce.bin ${PREFIX}lvl2key-nonce.bin"
         fi
     done

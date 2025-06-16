@@ -21,7 +21,7 @@ export DEVICE_VENDOR_SEGID
 device_fip_arb_args="--device-vendor-segid ${DEVICE_VENDOR_SEGID} --device-tee-vers ${DEVICE_TEE_VERS} --device-ree-vers ${DEVICE_REE_VERS}"
 
 #../generate-device-keys/bin/gen_device_aes_protkey.sh --rootkey-index 0  --project ${PRJ} --key-dir ./$2/output/data-stbm/keydir --template-dir ../../../soc/templates/s6/ ${device_fip_arb_args}
-../generate-device-keys/bin/gen_scs_root_hash.sh --rootkey-index 0 --key-dir ./$2/output/data-stbm/keydir --trust-chain device-vendor --project ${PRJ} --device-soc "s6" --template-dir ../../../soc/templates/s6/ --sig-scheme "rsa" --ml-dsa-version draft1 --scs-family "s7d" --template-layout "rsa-mldsa" --fip-header-layout mini ${device_fip_arb_args} --ops create-device-fip
+../generate-device-keys/bin/gen_scs_root_hash.sh --rootkey-index 0 --key-dir ./$2/output/data-stbm/keydir --trust-chain device-vendor --project ${PRJ} --device-soc "s6" --template-dir ../../../soc/templates/s6/ --sig-scheme "rsa" --ml-dsa-version draft1 --scs-family "s7d" --template-layout "rsa-mldsa" --fip-header-layout mini --ops create-device-fip $device_fip_arb_args
 ../generate-device-keys/bin/export_dv_scs_signing_keys.sh --key-dir ./$2/output/data-stbm/keydir --out-dir ./$2/output/data-stbm/outdir --rootkey-index 0 --project ${PRJ} --sig-scheme "rsa" --ml-dsa-version draft1 --template-layout "rsa-mldsa"
 
 set -x
