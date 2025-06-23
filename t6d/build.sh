@@ -466,7 +466,7 @@ function mk_uboot() {
 	spl_sto="${BUILD_FOLDER}/spl.sto.bin"
 	spl_usb="${BUILD_FOLDER}/spl.usb.bin"
 	spl_sd="${BUILD_FOLDER}/spl.sd.bin"
-	tpl="${BUILD_FOLDER}/tpl.bin"
+	tpl="${BUILD_FOLDER}/uboot.bin"
 
 	#fake ddr fip 256KB
 	ddr_fip="${input_payloads}/ddr-fip.bin"
@@ -540,16 +540,15 @@ function mk_uboot() {
 	dd if=${file_info_cfg} of=${bootloader} bs=512 seek=404 conv=notrunc status=none
 
 	if [ ${storage_type_suffix} == ".sto" ]; then
-		echo "generate spl.sto.bin and tpl.bin"
 		#generate spl.sto.bin
 		dd if=${bootloader} of=${spl_sto} bs=${nPayloadOffset} count=1 conv=notrunc status=none
 
-		#generate tpl.bin
+		#generate uboot.bin
 		cp ${device_fip} ${tpl} -f
 	fi
 
 	if [ ${storage_type_suffix} == ".usb" ]; then
-		echo "generate spl.usb.bin"
+		#generate spl.usb.bin
 		cp ${bootloader} ${spl_usb} -f
 	fi
 

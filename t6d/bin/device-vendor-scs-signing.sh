@@ -71,6 +71,10 @@ function mk_uboot() {
 
 	bootloader="${output_images}/u-boot.bin${storage_type_suffix}${postfix}"
 	sdcard_image="${output_images}/u-boot.bin.sd.bin${postfix}"
+	spl_sto_device="${BUILD_FOLDER}/spl.sto.device.bin"
+	spl_usb_device="${BUILD_FOLDER}/spl.usb.device.bin"
+	spl_sd_device="${BUILD_FOLDER}/spl.sd.device.bin"
+	tpl_device="${BUILD_FOLDER}/uboot.device.bin"
 
 	#fake ddr fip 256KB
 	ddr_fip="${input_payloads}/ddr-fip.bin"
@@ -143,12 +147,28 @@ function mk_uboot() {
 	dd if=${file_info_cfg} of=${bootloader} bs=512 seek=404 conv=notrunc status=none
 
 	if [ ${storage_type_suffix} == ".sto" ]; then
+		#generate spl.sto.bin
+		dd if=${bootloader} of=${spl_sto_device} bs=${nPayloadOffset} count=1 conv=notrunc status=none
+
+		#generate uboot.device.bin
+		cp ${device_fip} ${tpl_device} -f
+	fi
+
+	if [ ${storage_type_suffix} == ".usb" ]; then
+		#generate spl.usb.device.bin
+		cp ${bootloader} ${spl_usb_device} -f
+	fi
+
+	if [ ${storage_type_suffix} == ".sto" ]; then
 		total_size=$[total_size+512]
 		echo ${sdcard_image} ${total_size}
 		rm -f ${sdcard_image}
 		dd if=/dev/zero of=${sdcard_image} bs=${total_size} count=1 status=none
 		dd if=${file_info_cfg}   of=${sdcard_image} conv=notrunc status=none
 		dd if=${bootloader} of=${sdcard_image} bs=512 seek=1 conv=notrunc status=none
+
+		#generate spl.sd.device.bin
+		dd if=${sdcard_image} of=${spl_sd_device} bs=$[nPayloadOffset+512] count=1 conv=notrunc status=none
 
 		mv ${bootloader} ${output_images}/u-boot.bin${postfix}
 	fi
