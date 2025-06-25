@@ -2,7 +2,10 @@
 BL33_BIN_SIZE="1572864"
 export FIP_FOLDER=./fip/
 export CUR_SOC=./s6/
+if [[ $1 =~ "s6" ]];
+then
 source ./bl33/v2023/configs/amlogic/$1_defconfig
+fi;
 export CHIPSET_NAME=S905C5
 
 if [[ $1 =~ "s6" ]];
@@ -18,7 +21,7 @@ if [[ $1 == "ta_seg_id" ]];		## generate dfu&device keys
 then
 	mkdir -p ./fip/s6/nocs/efuse/input
 	mkdir -p ./fip/s6/nocs/efuse/output
-	./fip/s6/bin/efuse-gen.sh --ta-segid $2 -o ./fip/s6/nocs/efuse/input/ta-segid.efuse
+	./fip/s6/bin/efuse-gen.sh --ta-segid $2 -o ./fip/s6/nocs/efuse/input/ta-segid.obj
 
 elif [[ $2 == "generate_keys" ]];		## generate dfu&device keys
 then
@@ -30,9 +33,9 @@ then
 			./fip/s6/generate-device-keys/bin/dvuk_gen.sh fip/s6/nocs/dvuk
 			mkdir -p ./fip/s6/nocs/efuse/input
 			mkdir -p ./fip/s6/nocs/efuse/output
-			./fip/s6/bin/efuse-gen.sh --dfu-device-roothash ./dv_scs_keys/root/rsa/$PRJ/roothash/hash-device-rootcert-rsa.bin -o ./fip/s6/nocs/efuse/input/dfu_device_roothash.efuse
-			./fip/s6/bin/efuse-gen.sh --dvgk ./dv_scs_keys/root/dvgk/$PRJ/dvgk.bin -o ./fip/s6/nocs/efuse/input/dvgk.efuse
-			./fip/s6/bin/efuse-gen.sh --dvuk ./fip/s6/nocs/dvuk.bin -o ./fip/s6/nocs/efuse/input/dvuk.efuse
+			./fip/s6/bin/efuse-gen.sh --dfu-device-roothash ./dv_scs_keys/root/rsa/$PRJ/roothash/hash-device-rootcert-rsa.bin -o ./fip/s6/nocs/efuse/input/dfu_device_roothash.obj
+			./fip/s6/bin/efuse-gen.sh --dvgk ./dv_scs_keys/root/dvgk/$PRJ/dvgk.bin -o ./fip/s6/nocs/efuse/input/dvgk.obj
+			./fip/s6/bin/efuse-gen.sh --dvuk ./fip/s6/nocs/dvuk.bin -o ./fip/s6/nocs/efuse/input/dvuk.obj
 		else
 			./fip/s6/nocs/createtemplate.sh $1
 			echo "no need generate dfu keys";
@@ -67,7 +70,7 @@ then
 		sed -i 's/DEVICE_SCS_SEGID.*/'$scssg'/' bl33/v2023/board/amlogic/$1/fw_arb.cfg
 		mkdir -p ./fip/s6/nocs/efuse/input/
 		mkdir -p ./fip/s6/nocs/efuse/output/
-		./fip/s6/bin/efuse-gen.sh --device-vendor-segid 0x$c4$c3$c2$c1 -o ./fip/s6/nocs/efuse/input/device-vendor.efuse
+		./fip/s6/bin/efuse-gen.sh --device-vendor-segid 0x$c4$c3$c2$c1 -o ./fip/s6/nocs/efuse/input/device-vendor.obj
 	./fip/s6/nocs/createtemplate.sh $1
 	cd ./fip/s6/nocs
 	./package-uboot.sh usb
@@ -103,14 +106,14 @@ then
 	mk_uboot ./fip/s6/nocs/usb/ ./fip/s6/nocs/usb/ .device.signed .usb .nocs-jts-a
 	cd -
 #merge efuse files.
-	cat  ./efuse/input/*.efuse > ./efuse/output/all.efuse
+	cat  ./efuse/input/*.obj > ./efuse/output/all.obj
 	cd -
 	rm -f ./build/u-boot.bin.sd.*
 	cp fip/s6/nocs/usb/u-boot.bin.usb.* ./build
 	cp fip/s6/nocs/sto/u-boot.bin.device.* ./build/u-boot.bin.device.signed
 	echo "please use ./build/u-boot.bin.usb.device.signed for dfu mode";
 	echo "please use ./build/u-boot.bin.device.signed for normal mode uboot";
-	echo "please program ./fip/s6/nocs/efuse/out/all.efuse into chipset OTP space";
+	echo "please program ./fip/s6/nocs/efuse/out/all.obj into chipset OTP space";
 else		#//build usb and sto mode u-boot
 	sed -i 's/\/\/#define\ CONFIG_AML_SIGNED_UBOOT.*/'#define\ CONFIG_AML_SIGNED_UBOOT\ \ \ 1'/' bl33/v2023/board/amlogic/configs/$1.h
 	sed -i 's/#define\ CONFIG_AML_SIGNED_UBOOT /\/\/#define\ CONFIG_AML_SIGNED_UBOOT /' bl33/v2023/board/amlogic/configs/$1.h

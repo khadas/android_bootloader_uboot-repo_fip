@@ -58,15 +58,15 @@ Usage: $(basename $0) --help
                       [--enable-dif-password true] \\
                       [--enable-dvuk-derive-with-cid true] \\
                       [--enable-device-vendor-scs true] \\
-                      -o pattern.efuse
+                      -o pattern.obj
        $(basename $0) --audio-id audio_id_value \\
-                      -o audio_id.efuse
+                      -o audio_id.obj
        $(basename $0) --device-scs-segid seg_id_value \\
-                      -o device-scs-id.efuse
+                      -o device-scs-id.obj
        $(basename $0) --device-vendor-segid vend_id_value \\
-                      -o device-vendor-id.efuse
+                      -o device-vendor-id.obj
        $(basename $0) --ta-segid ta_segid_value \\
-                      -o ta_segid.efuse
+                      -o ta_segid.obj
 EOF
     exit 1
 }
