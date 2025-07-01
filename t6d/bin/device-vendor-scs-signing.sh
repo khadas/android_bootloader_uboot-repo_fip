@@ -71,10 +71,10 @@ function mk_uboot() {
 
 	bootloader="${output_images}/u-boot.bin${storage_type_suffix}${postfix}"
 	sdcard_image="${output_images}/u-boot.bin.sd.bin${postfix}"
-	spl_sto_device="${BUILD_FOLDER}/spl.sto.device.bin"
-	spl_usb_device="${BUILD_FOLDER}/spl.usb.device.bin"
-	spl_sd_device="${BUILD_FOLDER}/spl.sd.device.bin"
-	tpl_device="${BUILD_FOLDER}/uboot.device.bin"
+	spl_sto_device="${output_images}/spl.sto.device.bin"
+	spl_usb_device="${output_images}/spl.usb.device.bin"
+	spl_sd_device="${output_images}/spl.sd.device.bin"
+	tpl_device="${output_images}/uboot.device.bin"
 
 	#fake ddr fip 256KB
 	ddr_fip="${input_payloads}/ddr-fip.bin"
