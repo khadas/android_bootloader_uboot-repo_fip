@@ -284,6 +284,14 @@ function update_bin_path() {
 }
 
 function clean() {
+	if [ "${SKIP_BL33_CLEAN}" == "1" ]; then
+		echo "Skip clean used"
+		cd ${MAIN_FOLDER}
+		rm ${FIP_BUILD_FOLDER} -rf
+		rm ${BUILD_FOLDER}/* -rf
+		mkdir -p ${BUILD_FOLDER}
+		return
+	fi
 	echo "Clean up"
 	if [ -e ${BL33_PATH1} ]; then
 		cd ${MAIN_FOLDER}
@@ -569,6 +577,10 @@ function parser() {
 				CONFIG_CHOICE_BUILD=1
 				export CONFIG_CHOICE_BUILD
 				export CONFIG_BUILD_VERSION
+				continue ;;
+			--skip-clean)
+				SKIP_BL33_CLEAN=1
+				export SKIP_BL33_CLEAN
 				continue ;;
 			--ab-update)
 				CONFIG_AB_UPDATE=y

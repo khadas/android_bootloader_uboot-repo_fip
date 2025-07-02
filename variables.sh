@@ -68,5 +68,5 @@ declare -a  COMPILE_PARA_LIST=("--h" "--help" "--config" "--chip-variant" "--che
 			"--nasc_nagra_tier_1" "--cas" "--systemroot" "--avb2" "--vab" \
 			"--fastboot-write" "--signpipe" "--avb2-recovery" "--patch" "--gpt" "--jump_bl33" \
 			"--display-pipeline" "--testkey" "--ipc-type" "--ipc-ddr-size" \
-			"--ipc-tee-type" "--ddrfip-indep" "--skip-switchbranch" \
+			"--ipc-tee-type" "--ddrfip-indep" "--skip-switchbranch"  "--skip-clean" \
 			)
