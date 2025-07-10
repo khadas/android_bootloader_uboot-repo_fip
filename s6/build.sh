@@ -638,6 +638,34 @@ function build_fip() {
 	return
 }
 
+function blx_dv_sig_scheme() {
+	# Detects DV sig scheme from double-signed scheme blx file
+	# and is not yet DV signed.
+	# $1: filename
+	# returns rsa, rsa-mldsa, or mldsa
+	sig_scheme=""
+
+	# Partial hash common header magic
+	readonly rsa_magic="\x40\x4D\x4C\x20\x95\xC8\xAF\x9A"
+	readonly mldsa_magic="\x40\x4D\x4C\x20\x59\x69\x60\x8D"
+	area=$((5728 + 32 + 4096 ))
+
+	offset=$(tail -c $area "$1" |\
+			LC_ALL=C awk -v RS="$rsa_magic" '{print length($0); exit}')
+	if [ $offset -ne $area ]; then
+		sig_scheme="rsa"
+	fi
+	offset=$(tail -c $area "$1" |\
+			LC_ALL=C awk -v RS="$mldsa_magic" '{print length($0); exit}')
+	if [ $offset -ne $area ]; then
+		if [ -n "$sig_scheme" ]; then
+			sig_scheme+="-"
+		fi
+		sig_scheme+="mldsa"
+	fi
+	echo "$sig_scheme"
+}
+
 function convert_and_rename_blx() {
 	# Remove dv/cs sig scheme extension because some places don't use BLX_BIN_NAME
 	for loop in "${!BLX_NAME[@]}"; do
@@ -650,73 +678,71 @@ function convert_and_rename_blx() {
 			f="${f%.rsa-mldsa.${CS_SIGNING_SCHEME}}.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}"
 		fi
 		if [ ! -f "$f" ]; then
-			# Already renamed or build from source. Skip.
-			continue
+			# Check target filename, in case passed in as ./mk --blxx argument
+			f="$cleaned"
+			if [ ! -f "$f" ]; then
+				continue
+			fi
 		fi
 		if [ -z "${f##*.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}}" ]; then
-			# suffix matches target DV+CS signing scheme. rename it only
-			local cleaned="${f%.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}}"
-			mv "$f" "$cleaned" -f -v
-			continue
+			# Suffix already matches target DV+CS signing scheme. Rename it only
+			cleaned="${f%.${DV_SIGNING_SCHEME}.${CS_SIGNING_SCHEME}}"
 		fi
-		if [ -f "$cleaned" ]; then
-			# Cleaned filename exists. Skip
-			continue
-		fi
-		if [ -f "$f" ] && [ "$f" != "$cleaned" ]; then
-			if [ "${DV_SIGNING_SCHEME}" == "rsa" ]; then
-				# Convert layout from rsa-mldsa to rsa for DV
-				local cmd
-				local in_arg
-				local out_arg
-				local cs_algo_arg
-				case "${BLX_NAME[$loop]}" in
-					bl2)
-						cmd=("create-boot-blobs"
-							"--scs-family=s7d")
-						in_arg=--infile-blob-bb1st-ref
-						out_arg=--outfile-bb1st
-						;;
-					bl2e|bl2x|bl30|bl31|bl32|bl40)
-						case "${BLX_NAME[$loop]}" in
-							bl2e|bl2x)
-								cmd=("create-boot-blobs"
-									"--scs-family=s7d")
-								;;
-							*)
-								cmd=("create-device-fip"
-									"--header-layout=mini"
-									"--size-payload-bl30=90112")
-								;;
-						esac
-						in_arg=--infile-blob-${BLX_NAME[$loop]}
-						out_arg=--outfile-blob-${BLX_NAME[$loop]}
-						;;
-					*)
-						echo "Error: Unhandled BLX_NAME"
-						exit 1 ;;
-				esac
-				case "${CS_SIGNING_SCHEME}" in
-					rsa) cs_algo_arg="rsa,none" ;;
-					rsa-mldsa) cs_algo_arg="rsa,mldsa-draft1" ;;
-					*) echo "Error: CS_SIGNING_SCHEME $CS_SIGNING_SCHEME"
-						exit 1 ;;
-				esac
-				./${FIP_FOLDER}${CUR_SOC}/binary-tool/acpu-imagetool "${cmd[@]}" \
-						--chipset-authen-algorithm=$cs_algo_arg \
-						--device-authen-algorithm=rsa,none \
-						--blobin-device-authen-algorithm=rsa,mldsa-draft1 \
-						${in_arg}="$f" \
-						${out_arg}="$cleaned"
-				ret_arg=$?
-				if [ $ret_arg -ne 0 ]; then
-					echo Error: acpu-imagetool returned error $ret_arg
-					exit 1
-				fi
-			else
-				# Rename only
-				mv "$f" "$cleaned" -f -v
+
+		file_dv_sig_scheme=$(blx_dv_sig_scheme "$f")
+
+		if [ ! -z "$file_dv_sig_scheme" ] &&
+				[ "$file_dv_sig_scheme" != "$DV_SIGNING_SCHEME" ]; then
+			# Convert layout from rsa-mldsa to rsa for DV
+			local cmd
+			local in_arg
+			local out_arg
+			local cs_algo_arg
+			case "${BLX_NAME[$loop]}" in
+				bl2)
+					cmd=("create-boot-blobs"
+						"--scs-family=s7d")
+					in_arg=--infile-blob-bb1st-ref
+					out_arg=--outfile-bb1st
+					;;
+				bl2e|bl2x|bl30|bl31|bl32|bl40)
+					case "${BLX_NAME[$loop]}" in
+						bl2e|bl2x)
+							cmd=("create-boot-blobs"
+								"--scs-family=s7d")
+							;;
+						*)
+							cmd=("create-device-fip"
+								"--header-layout=mini"
+								"--size-payload-bl30=90112")
+							;;
+					esac
+					in_arg=--infile-blob-${BLX_NAME[$loop]}
+					out_arg=--outfile-blob-${BLX_NAME[$loop]}
+					;;
+				*)
+					echo "Error: Unhandled BLX_NAME"
+					exit 1 ;;
+			esac
+			case "${CS_SIGNING_SCHEME}" in
+				rsa) cs_algo_arg="rsa,none" ;;
+				rsa-mldsa) cs_algo_arg="rsa,mldsa-draft1" ;;
+				*) echo "Error: CS_SIGNING_SCHEME $CS_SIGNING_SCHEME"
+					exit 1 ;;
+			esac
+			./${FIP_FOLDER}${CUR_SOC}/binary-tool/acpu-imagetool "${cmd[@]}" \
+					--chipset-authen-algorithm=$cs_algo_arg \
+					--device-authen-algorithm=rsa,none \
+					--blobin-device-authen-algorithm=rsa,mldsa-draft1 \
+					${in_arg}="$f" \
+					${out_arg}="$cleaned"
+			ret_arg=$?
+			if [ $ret_arg -ne 0 ]; then
+				echo Error: acpu-imagetool returned error $ret_arg
+				exit 1
 			fi
+		elif [ "$f" != "$cleaned" ]; then
+			mv "$f" "$cleaned" -f -v
 		fi
 	done
 }
