@@ -177,8 +177,10 @@ ADVANCED_BOOTLOADER=1
 declare CONFIG_RTOS_SDK_ENABLE=1
 declare CONFIG_SOC_NAME="t6x"
 
-if [ "${BL30_SELECT}" == "t6x_xxx" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="xxx_xxx"
+if [ "${BL30_SELECT}" == "t6x_bu301" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="bu301_t966d5"
+elif [ "${BL30_SELECT}" == "t6x_bu309" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="bu309_t966d5"
 else
 	declare CONFIG_BOARD_PACKAGE_NAME="t6x_pxp"
 fi
