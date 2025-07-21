@@ -787,6 +787,10 @@ function bin_path_parser() {
 				CONFIG_BUILD_UNSIGN=1
 				export CONFIG_BUILD_UNSIGN
 				continue ;;
+			--skip-switchbranch)
+				CONFIG_SKIP_SWITCHBRANCH=1
+				export CONFIG_SKIP_SWITCHBRANCH
+				continue ;;
 			--nasc_nagra_tier_1)
 				CONFIG_NASC_NAGRA_TIER_1=1
 				export CONFIG_NASC_NAGRA_TIER_1
