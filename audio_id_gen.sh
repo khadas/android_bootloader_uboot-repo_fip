@@ -13,7 +13,8 @@ Usage: $(basename $0) --help
        $(basename $0) --version
        $(basename $0) --audio-id audio_id_value \\
                        --soc [axg | txhd | g12a | g12b | sm1 | tl1 | tm2 | a1 | c1 |c2 | t5 | t5d | t5w |
-                              sc2 | t7 | s4 | t3 | s4d | p1 | a5 | c3| s5 | t5m | a4 | t3x | txhd2 | s1a | s7 | s7d | s6 | t6d | t6w] \\
+                              sc2 | t7 | s4 | t3 | s4d | p1 | a5 | c3| s5 | t5m | a4 | t3x | txhd2 | s1a |
+                              s7 | s7d | s6 | t6d | t6w | t6x] \\
                        -o audio_id.efuse
 EOF
     exit 1
@@ -60,7 +61,7 @@ function generate_audio_id_pattern() {
        || [ ${soc} == "p1" ] || [ ${soc} == "a5" ] || [ ${soc} == "c3" ] || [ ${soc} == "s5" ] \
        || [ ${soc} == "t5m" ] || [ ${soc} == "a4" ] || [ ${soc} == "t3x" ] || [ ${soc} == "s1a" ] \
        || [ ${soc} == "s7" ] || [ ${soc} == "s7d" ] || [ ${soc} == "s6" ] || [ ${soc} == "t6d" ] \
-       || [ ${soc} == "t6w" ]; then
+       || [ ${soc} == "t6w" ] || [ ${soc} == "t6x" ]; then
         ${EXEC_BASEDIR}/${soc}/bin/efuse-gen.sh --audio-id ${audio_id_value} -o ${output}
     elif [ "$soc" == "axg" ] || [ "$soc" == "txhd" ] || [ "$soc" == "g12a" ] \
        || [ "$soc" == "sm1" ] || [ "$soc" == "g12b" ] || [ "$soc" == "tl1" ] || [ "$soc" == "tm2" ] \

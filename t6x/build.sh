@@ -493,7 +493,7 @@ function mk_uboot() {
 	sector=512
 	seek=0
 	seek_sector=0
-	dateStamp=T6D-${CHIPSET_NAME}-`date +%y%m%d%H%M%S`
+	dateStamp=T6X-${CHIPSET_NAME}-`date +%y%m%d%H%M%S`
 
 	echo @AMLBOOT > ${file_info_cfg_temp}
 	dd if=${file_info_cfg_temp} of=${file_info_cfg} bs=1 count=8 conv=notrunc &> /dev/null
@@ -767,9 +767,15 @@ function build_signed() {
 			DEVICE_ROOTRSA_INDEX=0
 		fi
 
+		if [ "y" == "${CONFIG_DEVICE_NO_CRYPTO_AES}" ]; then
+			DEVICE_NO_CRYPTO_AES="true"
+		else
+			DEVICE_NO_CRYPTO_AES="false"
+		fi
+
 		./${FIP_FOLDER}${CUR_SOC}/bin/device-vendor-scs-signing.sh --key-dir ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/device-keys/ --project ${CHIPSET_NAME} \
 			--input-dir ${BUILD_PATH} --rootkey-index ${DEVICE_ROOTRSA_INDEX} --chipset-variant ${CHIPSET_VARIANT} \
-			--arb-config ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/fw_arb.cfg --out-dir ${BUILD_PATH}
+			--arb-config ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/fw_arb.cfg --disable-device-aes-crypto ${DEVICE_NO_CRYPTO_AES} --out-dir ${BUILD_PATH}
 
 	fi
 
