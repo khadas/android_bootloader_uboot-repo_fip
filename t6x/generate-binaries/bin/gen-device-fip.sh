@@ -97,6 +97,8 @@ EXEC_ARGS="${EXEC_ARGS} --infile-blob-bl31=${BASEDIR_CHIPSET_TEMPLATE}/blob-bl31
 EXEC_ARGS="${EXEC_ARGS} --infile-blob-bl32=${BASEDIR_CHIPSET_TEMPLATE}/blob-bl32.bin${input_postfix}"
 
 ### Features, flags and switches ###
+#v1.2.8 support 4 sizes of bl30: 94208, 90112, 69632, default 65536
+EXEC_ARGS="${EXEC_ARGS} --size-payload-bl30=94208"
 
 # arb info
 EXEC_ARGS="${EXEC_ARGS} --val-device-vendor-segid=${DEVICE_VENDOR_SEGID}"

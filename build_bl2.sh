@@ -48,7 +48,7 @@ function check_branch() {
 	local dest_branch="projects/$1"
 	if [ "$1" == "s7d" ]; then
 		dest_branch="projects/amlogic-dev"
-	elif [ "$1" == "t6w" ]; then
+	elif [ "$1" == "t6w" ] || [ "$1" == "t6x" ]; then
 		dest_branch="projects/project_s5_family"
 	fi
 	local str=`git branch --remote | grep ${dest_branch}`

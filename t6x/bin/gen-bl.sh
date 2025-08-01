@@ -52,6 +52,8 @@ EXEC_ARGS="${EXEC_ARGS} --infile-blob-bl31=${BASEDIR_INPUT_BLOB}/blob-bl31.bin.s
 EXEC_ARGS="${EXEC_ARGS} --infile-blob-bl32=${BASEDIR_INPUT_BLOB}/blob-bl32.bin.signed"
 
 ### Features, flags and switches ###
+#v1.2.8 support 4 sizes of bl30: 94208, 90112, 69632, default 65536
+EXEC_ARGS="${EXEC_ARGS} --size-payload-bl30=94208"
 
 ### Output: Device FIP ###
 EXEC_ARGS="${EXEC_ARGS} --outfile-device-fip=${BASEDIR_OUTPUT}/device-fip.bin.signed"

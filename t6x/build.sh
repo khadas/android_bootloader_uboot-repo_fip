@@ -298,7 +298,8 @@ function mk_devfip() {
 			--infile-bl31-payload=${payload}/bl31.bin \
 			--infile-bl32-payload=${payload}/bl32.bin \
 			--infile-bl33-payload=${payload}/bl33.bin \
-			--outfile-device-fip=${output}/device-fip.bin
+			--outfile-device-fip=${output}/device-fip.bin \
+			--size-payload-bl30=${BL30_BIN_SIZE}
 
 	if [ ! -f ${output}/device-fip.bin ]; then
 		echo "Error: ${output}/device-fip.bin does not exist... abort"
