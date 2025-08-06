@@ -33,6 +33,11 @@ function parse_bl33_global_config() {
 			tmp=${line%=*}	# delete =y
 			BL33_GLOBAL_CONFIG="${BL33_GLOBAL_CONFIG}"" -D""${tmp}"
 		fi
+		if [[ "${line}" == "CONFIG_BYPASS_AOCPU"* ]] || [[ "${line}" == "CONFIG_NEED_BL32"* ]] ; then
+			tmp=${line%=*}	# delete =y
+			BL33_GLOBAL_CONFIG="${BL33_GLOBAL_CONFIG}"" -D""${tmp}"
+		fi
+
 	done
 	export BL33_GLOBAL_CONFIG
 	echo "==== BL33 GLOBAL CONFIG: ${BL33_GLOBAL_CONFIG} ==="

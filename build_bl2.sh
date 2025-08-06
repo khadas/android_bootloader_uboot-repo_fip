@@ -95,7 +95,7 @@ function build_bl2() {
 	cd $1
 	if [ "$ADVANCED_BOOTLOADER" == "1" ]; then
 		if [ "$CONFIG_SKIP_SWITCHBRANCH" != "1" ]; then
-			check_branch $3
+			echo "check_branch $3"
 		fi
 		/bin/bash mk $3 --ddrtype ${CONFIG_DDRFW_TYPE} --dsto
 		/bin/bash mk $3 --ddrtype ${CONFIG_DDRFW_TYPE} --dusb
