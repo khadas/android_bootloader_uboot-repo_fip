@@ -357,6 +357,9 @@ function build() {
 	if [ ! $CONFIG_AML_GPT ]; then
 		CONFIG_AML_GPT=null
 	fi
+	if [ ! $CONFIG_AML_JUMP_BL33 ]; then
+		CONFIG_AML_JUMP_BL33=null
+	fi
 	if [ ! $CONFIG_CMD_BOOTCTOL_VAB ]; then
 		CONFIG_CMD_BOOTCTOL_VAB=null
 	fi
@@ -370,7 +373,7 @@ function build() {
 		CONFIG_TESTKEY=null
 	fi
 
-	build_uboot ${CONFIG_SYSTEM_AS_ROOT} ${CONFIG_AVB2} ${CONFIG_CMD_BOOTCTOL_VAB} ${CONFIG_FASTBOOT_WRITING_CMD} ${CONFIG_AVB2_RECOVERY} ${CONFIG_TESTKEY} ${CONFIG_AB_UPDATE} ${CONFIG_AML_GPT}
+	build_uboot ${CONFIG_SYSTEM_AS_ROOT} ${CONFIG_AVB2} ${CONFIG_CMD_BOOTCTOL_VAB} ${CONFIG_FASTBOOT_WRITING_CMD} ${CONFIG_AVB2_RECOVERY} ${CONFIG_TESTKEY} ${CONFIG_AB_UPDATE} ${CONFIG_AML_GPT} ${CONFIG_AML_JUMP_BL33}
 
 	# source other configs after uboot compile
 	init_variable_late
@@ -876,6 +879,10 @@ function bin_path_parser() {
 			--gpt)
 				CONFIG_AML_GPT=1
 				export CONFIG_AML_GPT=1
+				continue ;;
+			--jump_bl33)
+				CONFIG_AML_JUMP_BL33=1
+				export CONFIG_AML_JUMP_BL33=1
 				continue ;;
 			*)
 		esac
