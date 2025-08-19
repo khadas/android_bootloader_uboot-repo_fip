@@ -72,7 +72,7 @@ EXEC_ARGS="${EXEC_ARGS} --outfile-blob-bl${BLOB_NAME}=${BASEDIR_OUTPUT_BLOB}/blo
 
 ### full Device FIP Header
 EXEC_ARGS="${EXEC_ARGS} --header-layout=full"
-EXEC_ARGS="${EXEC_ARGS} --size-payload-bl30=${BL30_BIN_SIZE}"
+#EXEC_ARGS="${EXEC_ARGS} --size-payload-bl30=${BL30_BIN_SIZE}"
 
 #echo ${EXEC_ARGS}
 
