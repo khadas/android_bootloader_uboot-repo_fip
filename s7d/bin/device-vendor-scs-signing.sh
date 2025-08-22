@@ -391,13 +391,13 @@ esac
 
 if [ -f "${input_dir}/bl33.bin.org" ]; then
 	${EXEC_BASEDIR}/add-device-keys-bl33.sh --add-device-keys --key-dir ${key_dir} --project ${part} --sig-scheme ${sig_scheme} \
-		--input ${input_dir}/bl33.bin.org --output ${input_dir}/bl33.bin.temp
+		--input ${input_dir}/bl33.bin.org --output ${input_dir}/bl33.bin.temp --rootkey-index ${rootkey_index}
 	amfc_compress ${input_dir} 9
 	dd if=/dev/zero of=${input_dir}/bl33-payload.bin bs=${BL33_BIN_SIZE} count=1 &> /dev/null
 	dd if=${input_dir}/bl33.bin of=${input_dir}/bl33-payload.bin conv=notrunc &> /dev/null
 else
 	${EXEC_BASEDIR}/add-device-keys-bl33.sh --add-device-keys --key-dir ${key_dir} --project ${part} --sig-scheme ${sig_scheme} \
-		--input ${input_dir}/bl33-payload.bin --output ${input_dir}/bl33-payload.bin
+		--input ${input_dir}/bl33-payload.bin --output ${input_dir}/bl33-payload.bin --rootkey-index ${rootkey_index}
 fi
 
 fw_arb_cfg=${arb_config}
