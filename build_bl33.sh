@@ -151,7 +151,7 @@ function build_uboot() {
 				# place bl33z at end of u-boot.bin, _end align(4096)
 				END_LENS=$(stat -c%s "./build/u-boot.bin")
 				END_ALIGN=4096
-				BL33Z_LOAD=`echo "((($END_LENS-1) / $END_ALIGN * $END_ALIGN) + $END_ALIGN)" | bc`
+				BL33Z_LOAD=$(( ( (END_LENS + END_ALIGN - 1) / END_ALIGN ) * END_ALIGN ))
 				echo "uboot.bin size:$END_LENS, align:$END_ALIGN, new uboot size:$BL33Z_LOAD"
 
 				dd if=/dev/zero of=u-boot.tmp bs=$BL33Z_LOAD count=1
