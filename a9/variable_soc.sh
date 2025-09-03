@@ -187,20 +187,10 @@ ADVANCED_BOOTLOADER=1
 declare CONFIG_RTOS_SDK_ENABLE=1
 declare CONFIG_SOC_NAME="a9"
 
-if [ "${BL30_SELECT}" == "s7d_bm201" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="bm201_s905x5m"
-elif [ "${BL30_SELECT}" == "s7d_bm202" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="bm202_s905x5m"
-elif [ "${BL30_SELECT}" == "s7d_bm209" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="bm209_s905x5m"
-elif [ "${BL30_SELECT}" == "s7d_t232" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="t232_s905x5m"
-elif [ "${BL30_SELECT}" == "s7d_bm219" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="bm219_s905x5m"
-elif [ "${BL30_SELECT}" == "s7d_bm221" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="bm221_s905a"
+if [ "${BL30_SELECT}" == "a9_xxx" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="xxx_xxx"
 else
-	declare CONFIG_BOARD_PACKAGE_NAME="s7d_skt"
+	declare CONFIG_BOARD_PACKAGE_NAME="a9_pxp"
 fi
 
 declare BLOB_HDR_FOLDER=""
