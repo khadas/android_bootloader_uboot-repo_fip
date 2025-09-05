@@ -113,7 +113,7 @@ def getJobRootUrl(type):
     elif type == "vmxta":
         return urljoin(serverRootUrl, "CAS/job/VMX/job/VMX_TA_Sign/")
     elif type == "irdetota":
-        return urljoin(serverRootUrl, "Signing/job/Sign_Irdeto_TA_for_s905c1/")
+        return urljoin(serverRootUrl, "CAS/job/Irdeto/job/Sign_Irdeto_TA_for_s905c1/")
     elif type == "bl31":
         return urljoin(serverRootUrl, "Signing/job/Sign_Bl31/")
     elif type == "bl2":
