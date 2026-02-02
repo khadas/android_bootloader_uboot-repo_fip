@@ -163,6 +163,7 @@ ${BASEDIR_TOP}/gen_all_device_key.sh \
     --rsa-size "$size" \
     --out-dir "${stbm_key_dir}/outdir" \
     --key-dir "${stbm_key_dir}/keydir" \
+    --sig-scheme rsa \
     --device-lvl1cert-vers-submask 1
 
 ${BASEDIR_TOP}/export_signing_keys_and_sign_template.sh \
