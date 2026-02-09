@@ -30,7 +30,7 @@ function create_padded_refimg() {
 	f_padded="${f_orig}-padded"
 
 	cp ${f_orig} ${f_padded}
-	truncate -s 1318000 ${f_padded}
+	truncate -s 1339568 ${f_padded}
 }
 
 #
