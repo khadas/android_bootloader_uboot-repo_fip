@@ -787,6 +787,7 @@ function build_signed() {
 	mk_uboot ${BUILD_PATH} ${BUILD_PATH} ${postfix} .sto ${CHIPSET_VARIANT_SUFFIX}
 	mk_uboot ${BUILD_PATH} ${BUILD_PATH} ${postfix} .usb ${CHIPSET_VARIANT_SUFFIX}
 
+	./fip/tools/gen_spl_tpl.sh ${postfix} ${BL30_BIN_SIZE} ${BLX_BIN_SIZE[5]} ${BLX_BIN_SIZE[6]} ${BLX_BIN_SIZE[7]} ${BL33_BIN_SIZE}
 
 	for loop in ${!BLX_NAME[@]}; do
 		cp ${BUILD_PATH}/${BLX_BIN_NAME[$loop]} ${BUILD_PATH}/${BLX_BIN_CLEAR_NAME[$loop]}
