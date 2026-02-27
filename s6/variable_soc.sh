@@ -195,10 +195,20 @@ elif [ "${BL30_SELECT}" == "s6_bq208" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bq208_s905d5"
 elif [ "${BL30_SELECT}" == "s6_bq209" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bq209_s905d5"
+elif [ "${BL30_SELECT}" == "s6_bq220" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="bq220_a311y2s"
+elif [ "${BL30_SELECT}" == "s6_bq230" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="bq230_a311y2"
+elif [ "${BL30_SELECT}" == "s6_bn201" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="bn201_s905x5l"
+>>>>>>> 7edf95c (SoC s6: add bl30 board [2/3])
 elif [ "${BL30_SELECT}" == "s6_raman_ai" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="raman_ai_s905x5"
 elif [ "${BL30_SELECT}" == "s6_adt5" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="adt5_s905x5"
-else
+elif [ "${BL30_SELECT}" == "s6_skt" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="s6_skt"
+else
+	echo "Error: bl30 board not found... abort. Please check 'BL30_SELECT' and fip!"
+	exit 1
 fi
