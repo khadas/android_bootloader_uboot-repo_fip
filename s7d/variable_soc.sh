@@ -195,8 +195,11 @@ elif [ "${BL30_SELECT}" == "s7d_bm219" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bm219_s905x5m"
 elif [ "${BL30_SELECT}" == "s7d_bm221" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bm221_s905a"
-else
+elif [ "${BL30_SELECT}" == "s7d_pxp" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="s7d_skt"
+else
+	echo "Error: bl30 board not found... abort. Please check 'BL30_SELECT' and fip!"
+	exit 1
 fi
 
 declare BLOB_HDR_FOLDER=""

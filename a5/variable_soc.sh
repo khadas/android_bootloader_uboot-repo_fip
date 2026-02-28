@@ -173,6 +173,9 @@ declare CONFIG_RTOS_SDK_ENABLE=1
 declare CONFIG_SOC_NAME="a5"
 if [ "${BL30_SELECT}" == "a5_av400" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="av400_a113x2"
-else
+elif [ "${BL30_SELECT}" == "a5_av409" ] || [ "${BL30_SELECT}" == "a5_skt" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="av409_a113x2"
+else
+	echo "Error: bl30 board not found... abort. Please check 'BL30_SELECT' and fip!"
+	exit 1
 fi

@@ -168,8 +168,11 @@ elif [ "${BL30_SELECT}" == "t3x_bc303" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bc303_t968d4"
 elif [ "${BL30_SELECT}" == "t3x_sky" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="t3x_sky"
-else
+elif [ "${BL30_SELECT}" == "t3x_bc309" ] || [ "${BL30_SELECT}" == "t3x_pxp" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bc309_t968d4"
+else
+	echo "Error: bl30 board not found... abort. Please check 'BL30_SELECT' and fip!"
+	exit 1
 fi
 
 BUILD_PATH=${FIP_BUILD_FOLDER}

@@ -186,6 +186,9 @@ elif [ "${BL30_SELECT}" == "s7_bp201" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bp201_s805x3"
 elif [ "${BL30_SELECT}" == "s7_bp202" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bp202_s805x3"
-else
+elif [ "${BL30_SELECT}" == "s7_pxp" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="s7_skt"
+else
+	echo "Error: bl30 board not found... abort. Please check 'BL30_SELECT' and fip!"
+	exit 1
 fi

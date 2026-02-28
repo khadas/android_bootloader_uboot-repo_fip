@@ -42,6 +42,9 @@ declare CONFIG_RTOS_SDK_ENABLE=1
 declare CONFIG_SOC_NAME="t5w"
 if [ "${BL30_SELECT}" == "t5w_at301" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="at301_t962d4"
-else
+elif [ "${BL30_SELECT}" == "t5w_at309" ] || [ "${BL30_SELECT}" == "t5w_pxp" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="at309_t962d4"
+else
+	echo "Error: bl30 board not found... abort. Please check 'BL30_SELECT' and fip!"
+	exit 1
 fi
