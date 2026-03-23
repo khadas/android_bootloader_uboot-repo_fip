@@ -201,7 +201,6 @@ elif [ "${BL30_SELECT}" == "s6_bq230" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bq230_a311y2"
 elif [ "${BL30_SELECT}" == "s6_bn201" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="bn201_s905x5l"
->>>>>>> 7edf95c (SoC s6: add bl30 board [2/3])
 elif [ "${BL30_SELECT}" == "s6_raman_ai" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="raman_ai_s905x5"
 elif [ "${BL30_SELECT}" == "s6_adt5" ]; then
