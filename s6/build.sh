@@ -931,6 +931,9 @@ function build_signed() {
 		./${FIP_FOLDER}${CUR_SOC}/bin/device-vendor-scs-signing.sh --key-dir ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/device-keys/ --project ${CHIPSET_NAME} \
 			--sig-scheme ${DV_SIGNING_SCHEME} --input-dir ${BUILD_PATH} --rootkey-index ${DEVICE_ROOTRSA_INDEX} --chipset-variant ${CHIPSET_VARIANT} \
 			--arb-config ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/fw_arb.cfg --out-dir ${BUILD_PATH}
+
+		postfix=.device.signed
+		./fip/tools/gen_spl_tpl.sh ${postfix} ${BL30_BIN_SIZE} ${BLX_BIN_SIZE[5]} ${BLX_BIN_SIZE[6]} ${BLX_BIN_SIZE[7]} ${BL33_BIN_SIZE}
 	fi
 
 	return

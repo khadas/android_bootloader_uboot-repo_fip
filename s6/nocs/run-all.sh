@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 BL33_BIN_SIZE="1572864"
 export FIP_FOLDER=./fip/
 export CUR_SOC=./s6/
@@ -52,10 +53,21 @@ then
 	fi;
 elif [[ $2 == "production" ]];
 then
-	if [ ! -s ./fip/s6/nocs/stage-4-nagra-signing/output/refImgSigned.bin ];then
-        echo "!!!PLEASE PUT NAGRA SIGNED FILE to ./fip/s6/nocs/stage-4-nagra-signing/output/refImgSigned.bin";
+	if [ ! -s "./fip/s6/nocs/stage-4-nagra-signing/output/refImgSigned.bin" ];then
+		echo "!!!PLEASE PUT NAGRA SIGNED FILE to ./fip/s6/nocs/stage-4-nagra-signing/output/refImgSigned.bin";
 		exit;
 	fi;
+
+	if [ ! -L "./fip/s6/nocs/stage-5-stbm-process-signed/input/refImgSigned.bin" ]; then
+		echo "error ./fip/s6/nocs/stage-5-stbm-process-signed/input/refImgSigned.bin shall be symbolic link to ./fip/s6/nocs/stage-4-nagra-signing/output/refImgSigned.bin"
+		exit;
+	fi
+
+	if ! cmp -s ./fip/s6/nocs/stage-4-nagra-signing/output/refImgSigned.bin ./fip/s6/nocs/stage-5-stbm-process-signed/input/refImgSigned.bin; then
+		echo "!!! ./fip/s6/nocs/stage-4-nagra-signing/output/refImgSigned.bin AND ./fip/s6/nocs/stage-5-stbm-process-signed/input/refImgSigned.bin ARE DIFFERENT. PLEASE CHECK NAGRA SIGNED FILE";
+		exit;
+	fi
+
 		echo "update device vendor segid"
 		c1=$(xxd -ps -s 24816 -c4 -g4 -l1 fip/s6/nocs/stage-4-nagra-signing/output/refImgSigned.bin)
 		c2=$(xxd -ps -s 24817 -c4 -g4 -l1 fip/s6/nocs/stage-4-nagra-signing/output/refImgSigned.bin)

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 BL33_BIN_SIZE="1572864"
 if [[ $1 =~ "sc2" ]];
 then
@@ -12,7 +13,7 @@ if [[ $1 == "ta_seg_id" ]];		## generate dfu&device keys
 then
 	mkdir -p ./fip/sc2/nocs/efuse/input
 	mkdir -p ./fip/sc2/nocs/efuse/output
-	./fip/sc2/bin/efuse-gen.sh --ta-segid $2 -o ./fip/sc2/nocs/efuse/input/ta-segid.efuse 
+	./fip/sc2/bin/efuse-gen.sh --ta-segid $2 -o ./fip/sc2/nocs/efuse/input/ta-segid.efuse
 
 elif [[ $2 == "generate_keys" ]];		## generate dfu&device keys
 then
@@ -29,7 +30,7 @@ then
 			./fip/sc2/bin/efuse-gen.sh --dvuk ./fip/sc2/nocs/dvuk.bin -o ./fip/sc2/nocs/efuse/input/dvuk.efuse
 		else
 			./fip/sc2/nocs/createtemplate.sh $1
-			echo "no need generate dfu keys"; 
+			echo "no need generate dfu keys";
 		fi;
 ## generate device keys
 	cp ./dv_scs_keys/root/dvgk/$PRJ/dvgk.bin ./fip/sc2/nocs
@@ -43,10 +44,20 @@ then
 	fi;
 elif [[ $2 == "production" ]];
 then
-	if [ ! -s ./fip/sc2/nocs/stage-4-nagra-signing/output/refImgSigned.bin ];
-        then
-                echo "!!!PLEASE PUT NAGRA SIGNED FILE to ./fip/sc2/nocs/stage-4-nagra-signing/output/refImgSigned.bin";
-	exit;fi;
+	if [ ! -s "./fip/sc2/nocs/stage-4-nagra-signing/output/refImgSigned.bin" ];then
+		echo "!!!PLEASE PUT NAGRA SIGNED FILE to ./fip/sc2/nocs/stage-4-nagra-signing/output/refImgSigned.bin";
+		exit;
+	fi;
+
+	if [ ! -L "./fip/sc2/nocs/stage-5-stbm-process-signed/input/refImgSigned.bin" ]; then
+		echo "error ./fip/sc2/nocs/stage-5-stbm-process-signed/input/refImgSigned.bin shall be symbolic link to ./fip/sc2/nocs/stage-4-nagra-signing/output/refImgSigned.bin"
+		exit;
+	fi
+
+	if ! cmp -s ./fip/sc2/nocs/stage-4-nagra-signing/output/refImgSigned.bin ./fip/sc2/nocs/stage-5-stbm-process-signed/input/refImgSigned.bin; then
+		echo "!!! ./fip/sc2/nocs/stage-4-nagra-signing/output/refImgSigned.bin AND ./fip/sc2/nocs/stage-5-stbm-process-signed/input/refImgSigned.bin ARE DIFFERENT. PLEASE CHECK NAGRA SIGNED FILE";
+		exit;
+	fi
 		echo "update device vendor segid"
 		c1=$(xxd -ps -s 7664 -c4 -g4 -l1 fip/sc2/nocs/stage-4-nagra-signing/output/refImgSigned.bin)
 		c2=$(xxd -ps -s 7665 -c4 -g4 -l1 fip/sc2/nocs/stage-4-nagra-signing/output/refImgSigned.bin)
