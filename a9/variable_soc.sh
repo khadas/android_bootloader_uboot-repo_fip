@@ -187,10 +187,17 @@ ADVANCED_BOOTLOADER=1
 declare CONFIG_RTOS_SDK_ENABLE=1
 declare CONFIG_SOC_NAME="a9"
 
-if [ "${BL30_SELECT}" == "a9_xxx" ]; then
-	declare CONFIG_BOARD_PACKAGE_NAME="xxx_xxx"
-else
+if [ "${BL30_SELECT}" == "a9_by401" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="by401_a311y3"
+elif [ "${BL30_SELECT}" == "a9_by408" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="by408_a311y3"
+elif [ "${BL30_SELECT}" == "a9_by409" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="by409_a311y3"
+elif [ "${BL30_SELECT}" == "a9_pxp" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="a9_pxp"
+else
+	echo "Error: bl30 board not found... abort. Please check 'BL30_SELECT' and fip!"
+	exit 1
 fi
 
 declare BLOB_HDR_FOLDER=""
