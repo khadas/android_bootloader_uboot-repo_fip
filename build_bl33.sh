@@ -137,8 +137,15 @@ function build_uboot() {
 		echo "ramdump enable, build bl33z.bin for soc [${SOCNAME}] ..."
 		if [ -f "./bl33z/Makefile" ]; then
 			set -e
-			make -C bl33z/ PLAT=${SOCNAME} AARCH=aarch64 distclean
-			make -C bl33z/ PLAT=${SOCNAME} AARCH=aarch64
+			if [ "${CONFIG_AML_AARCH32:-0}" = "1" ]; then
+				BL33Z_ARCH=aarch32
+				echo "AArch32 build. (CONFIG_AML_AARCH32 is defined)"
+			else
+				BL33Z_ARCH=aarch64
+				echo "AArch64 build"
+			fi
+			make -C bl33z/ PLAT="${SOCNAME}" AARCH="${BL33Z_ARCH}" distclean
+			make -C bl33z/ PLAT="${SOCNAME}" AARCH="${BL33Z_ARCH}"
 			set +e
 			if [ -f "./bl33z/build/bl33z.bin" -a -f "./build/u-boot.bin" ]; then
 				# place bl33z at end of u-boot.bin, _end align(4096)
