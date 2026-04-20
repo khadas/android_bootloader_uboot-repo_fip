@@ -24,7 +24,7 @@ amfc_compress() {
             magic="@ZSTD"
             rate="-9"
             ;;
-        t6w|t6x)
+        t6w|t6x|a9)
             magic="ZSTD"
             rate="-9"
             ;;
