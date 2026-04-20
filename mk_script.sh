@@ -33,7 +33,8 @@ function parse_bl33_global_config() {
 			tmp=${line%=*}	# delete =y
 			BL33_GLOBAL_CONFIG="${BL33_GLOBAL_CONFIG}"" -D""${tmp}"
 		fi
-		if [[ "${line}" == "CONFIG_BYPASS_AOCPU"* ]] || [[ "${line}" == "CONFIG_NEED_BL32"* ]] ; then
+
+		if [[ "${line}" == "CONFIG_BYPASS_AOCPU"* ]] || [[ "${line}" == "CONFIG_BYPASS_BL32"* ]] ; then
 			tmp=${line%=*}	# delete =y
 			BL33_GLOBAL_CONFIG="${BL33_GLOBAL_CONFIG}"" -D""${tmp}"
 		fi
@@ -150,7 +151,7 @@ function build_blx_src() {
 		# control flow for jenkins patchbuild
 		if [ "$BUILD_TYPE" != "AOSP" ]; then
 			# bl32
-			if [ "y" == "${CONFIG_NEED_BL32}" ]; then
+			if [ "y" != "${CONFIG_BYPASS_BL32}" ]; then
 				build_bl32 $src_folder $bin_folder $soc
 			fi
 		fi
