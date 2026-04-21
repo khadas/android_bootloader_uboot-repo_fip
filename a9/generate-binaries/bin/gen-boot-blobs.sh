@@ -70,9 +70,9 @@ BB1ST_ARGS="${BB1ST_ARGS} --infile-blob-bb1st-ref=${BASEDIR_CHIPSET_TEMPLATE}/bb
 BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-device-lvl1=${BASEDIR_BOOTBLOBS_SIGKEY_ROOT}/key/level-1-rsa-priv.pem"
 BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-device-lvl2=${BASEDIR_BOOTBLOBS_SIGKEY_ROOT}/key/level-2-rsa-priv.pem"
 if [ "$DV_SIGNING_SCHEME" == "rsa-mldsa" ] || [ "$DV_SIGNING_SCHEME" == "mldsa" ] ; then
-  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-device-lvl1-pqc=${BASEDIR_BOOTBLOBS_SIGKEY_ROOT}/key/level-1-mldsa-draft1-priv.pem"
-  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-device-lvl2-pqc=${BASEDIR_BOOTBLOBS_SIGKEY_ROOT}/key/level-2-mldsa-draft1-priv.pem"
-  BB1ST_ARGS="${BB1ST_ARGS} --infile-pubkey-device-lvl2cert-pqc=${BASEDIR_BOOTBLOBS_SIGKEY_ROOT}/key/level-2-mldsa-draft1-pub.pem"
+  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-device-lvl1-pqc=${BASEDIR_BOOTBLOBS_SIGKEY_ROOT}/key/level-1-mldsa-priv.pem"
+  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-device-lvl2-pqc=${BASEDIR_BOOTBLOBS_SIGKEY_ROOT}/key/level-2-mldsa-priv.pem"
+  BB1ST_ARGS="${BB1ST_ARGS} --infile-pubkey-device-lvl2cert-pqc=${BASEDIR_BOOTBLOBS_SIGKEY_ROOT}/key/level-2-mldsa-pub.pem"
 fi
 
 ### Input: Device Level-2 Public RSA key
@@ -81,16 +81,16 @@ BB1ST_ARGS="${BB1ST_ARGS} --infile-pubkey-device-lvl2cert=${BASEDIR_BOOTBLOBS_SI
 if [ "$CS_SIGNING_SCHEME" == "rsa" ]; then
   BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=rsa,none"
 elif [ "$CS_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=rsa,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=rsa,mldsa"
 elif [ "$CS_SIGNING_SCHEME" == "mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=none,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=none,mldsa"
 fi
 if [ "$DV_SIGNING_SCHEME" == "rsa" ]; then
   BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=rsa,none"
 elif [ "$DV_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=rsa,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=rsa,mldsa"
 elif [ "$DV_SIGNING_SCHEME" == "mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=none,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=none,mldsa"
 fi
 
 ### Features, flags and switches ###

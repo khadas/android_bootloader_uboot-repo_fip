@@ -58,10 +58,10 @@ rootkey_index=0
 output_dir=""
 boot_blobs_arb_args=
 device_fip_arb_args=
-device_soc="s7d"
-scs_family="s7d"
+device_soc="a9"
+scs_family="a9"
 sig_scheme=""
-template_layout="rsa"
+template_layout="rsa-mldsa"
 
 parse_main() {
     local i=0
@@ -176,14 +176,14 @@ if [ -s "${arb_config}" ]; then
     device_fip_arb_args="--device-vendor-segid ${DEVICE_VENDOR_SEGID} --device-tee-vers ${DEVICE_TEE_VERS} --device-ree-vers ${DEVICE_REE_VERS}"
 fi
 
-${EXEC_BASEDIR}/bin/gen_scs_root_hash.sh --rootkey-index $rootkey_index --key-dir "$key_dir" --trust-chain device-vendor --project "$part" --device-soc "$device_soc" --template-dir "$template_dir" --sig-scheme $sig_scheme --ml-dsa-version draft1 --scs-family $scs_family --template-layout $template_layout --fip-header-layout mini ${boot_blobs_arb_args} --ops create-boot-blobs
-${EXEC_BASEDIR}/bin/gen_scs_root_hash.sh --rootkey-index $rootkey_index --key-dir "$key_dir" --trust-chain device-vendor --project "$part" --device-soc "$device_soc" --template-dir "$template_dir" --sig-scheme $sig_scheme --ml-dsa-version draft1 --scs-family $scs_family --template-layout $template_layout --fip-header-layout mini ${device_fip_arb_args} --ops create-device-fip
+${EXEC_BASEDIR}/bin/gen_scs_root_hash.sh --rootkey-index $rootkey_index --key-dir "$key_dir" --trust-chain device-vendor --project "$part" --device-soc "$device_soc" --template-dir "$template_dir" --sig-scheme $sig_scheme --ml-dsa-version final --scs-family $scs_family --template-layout $template_layout --fip-header-layout mini ${boot_blobs_arb_args} --ops create-boot-blobs
+${EXEC_BASEDIR}/bin/gen_scs_root_hash.sh --rootkey-index $rootkey_index --key-dir "$key_dir" --trust-chain device-vendor --project "$part" --device-soc "$device_soc" --template-dir "$template_dir" --sig-scheme $sig_scheme --ml-dsa-version final --scs-family $scs_family --template-layout $template_layout --fip-header-layout mini ${device_fip_arb_args} --ops create-device-fip
 
 # Link to be compatible with old script
 rm -rf $key_dir/fip/aes/${part}/protkey
 cp "$key_dir/fip/aes/${part}/trustchain-${rootkey_index}/protkey" \
 	"$key_dir/fip/aes/${part}/protkey" -r
 
-${EXEC_BASEDIR}/bin/export_dv_scs_signing_keys.sh --key-dir "$key_dir" --out-dir "$output_dir" --rootkey-index "$rootkey_index" --project "$part" --sig-scheme $sig_scheme --ml-dsa-version draft1 --template-layout $template_layout
+${EXEC_BASEDIR}/bin/export_dv_scs_signing_keys.sh --key-dir "$key_dir" --out-dir "$output_dir" --rootkey-index "$rootkey_index" --project "$part" --sig-scheme $sig_scheme --ml-dsa-version final --template-layout $template_layout
 
 

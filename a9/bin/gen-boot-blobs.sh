@@ -73,24 +73,24 @@ BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl1=${BASEDIR_RSAKEY_LVLX_BL
 BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl2=${BASEDIR_RSAKEY_LVLX_BL2}/level-2-rsa-priv.pem"
 
 if [ "$CS_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl1-pqc=${BASEDIR_RSAKEY_LVLX_BL2}/level-1-mldsa-draft1-priv.pem"
-  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl2-pqc=${BASEDIR_RSAKEY_LVLX_BL2}/level-2-mldsa-draft1-priv.pem"
+  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl1-pqc=${BASEDIR_RSAKEY_LVLX_BL2}/level-1-mldsa-priv.pem"
+  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl2-pqc=${BASEDIR_RSAKEY_LVLX_BL2}/level-2-mldsa-priv.pem"
 fi
 
 
 if [ "$CS_SIGNING_SCHEME" == "rsa" ]; then
   BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=rsa,none"
 elif [ "$CS_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=rsa,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=rsa,mldsa"
 elif [ "$CS_SIGNING_SCHEME" == "mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=none,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=none,mldsa"
 fi
 if [ "$DV_SIGNING_SCHEME" == "rsa" ]; then
   BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=rsa,none"
 elif [ "$DV_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=rsa,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=rsa,mldsa"
 elif [ "$DV_SIGNING_SCHEME" == "mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=none,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=none,mldsa"
 fi
 
 ### Input: nonce for binary protection ###
@@ -116,7 +116,7 @@ if [ "x${FEAT_BL2E_SIGPROT_MODE}" != "x0" ]; then
 	BB1ST_ARGS="${BB1ST_ARGS} --feature-bl2e-sigprot-mode"
 fi
 
-BB1ST_ARGS="${BB1ST_ARGS} --scs-family=s7d"
+BB1ST_ARGS="${BB1ST_ARGS} --scs-family=a9"
 
 ### Output: blobs ###
 BB1ST_ARGS="${BB1ST_ARGS} --outfile-bb1st=${BASEDIR_OUTPUT_BLOB}/bb1st${FEAT_BL2_TEMPLATE_TYPE}${CHIPSET_VARIANT_SUFFIX}.bin${postfix}"

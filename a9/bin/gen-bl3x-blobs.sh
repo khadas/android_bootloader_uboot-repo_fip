@@ -66,22 +66,22 @@ EXEC_ARGS="${EXEC_ARGS} --infile-bl${BLOB_NAME}-payload=${BASEDIR_PAYLOAD}/bl${B
 
 EXEC_ARGS="${EXEC_ARGS} --infile-signkey-bl${BLOB_NAME}-chipset-lvl3=${BASEDIR_RSAKEY_LVLX_DIR}/bl${BLOB_NAME}-level-3-rsa-priv.pem"
 if [ "$CS_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  EXEC_ARGS="${EXEC_ARGS} --infile-signkey-bl${BLOB_NAME}-chipset-lvl3-pqc=${BASEDIR_RSAKEY_LVLX_DIR}/bl${BLOB_NAME}-level-3-mldsa-draft1-priv.pem"
+  EXEC_ARGS="${EXEC_ARGS} --infile-signkey-bl${BLOB_NAME}-chipset-lvl3-pqc=${BASEDIR_RSAKEY_LVLX_DIR}/bl${BLOB_NAME}-level-3-mldsa-priv.pem"
 fi
 
 if [ "$CS_SIGNING_SCHEME" == "rsa" ]; then
   EXEC_ARGS="${EXEC_ARGS} --chipset-authen-algorithm=rsa,none"
 elif [ "$CS_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  EXEC_ARGS="${EXEC_ARGS} --chipset-authen-algorithm=rsa,mldsa-draft1"
+  EXEC_ARGS="${EXEC_ARGS} --chipset-authen-algorithm=rsa,mldsa"
 elif [ "$CS_SIGNING_SCHEME" == "mldsa" ]; then
-  EXEC_ARGS="${EXEC_ARGS} --chipset-authen-algorithm=none,mldsa-draft1"
+  EXEC_ARGS="${EXEC_ARGS} --chipset-authen-algorithm=none,mldsa"
 fi
 if [ "$DV_SIGNING_SCHEME" == "rsa" ]; then
   EXEC_ARGS="${EXEC_ARGS} --device-authen-algorithm=rsa,none"
 elif [ "$DV_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  EXEC_ARGS="${EXEC_ARGS} --device-authen-algorithm=rsa,mldsa-draft1"
+  EXEC_ARGS="${EXEC_ARGS} --device-authen-algorithm=rsa,mldsa"
 elif [ "$DV_SIGNING_SCHEME" == "mldsa" ]; then
-  EXEC_ARGS="${EXEC_ARGS} --device-authen-algorithm=none,mldsa-draft1"
+  EXEC_ARGS="${EXEC_ARGS} --device-authen-algorithm=none,mldsa"
 fi
 
 ### Input: nonce for binary protection ###

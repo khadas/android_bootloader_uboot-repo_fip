@@ -59,16 +59,16 @@ EXEC_ARGS="${EXEC_ARGS} --size-payload-bl30=94208"
 if [ "$CS_SIGNING_SCHEME" == "rsa" ]; then
   EXEC_ARGS="${EXEC_ARGS} --chipset-authen-algorithm=rsa,none"
 elif [ "$CS_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  EXEC_ARGS="${EXEC_ARGS} --chipset-authen-algorithm=rsa,mldsa-draft1"
+  EXEC_ARGS="${EXEC_ARGS} --chipset-authen-algorithm=rsa,mldsa"
 elif [ "$CS_SIGNING_SCHEME" == "mldsa" ]; then
-  EXEC_ARGS="${EXEC_ARGS} --chipset-authen-algorithm=none,mldsa-draft1"
+  EXEC_ARGS="${EXEC_ARGS} --chipset-authen-algorithm=none,mldsa"
 fi
 if [ "$DV_SIGNING_SCHEME" == "rsa" ]; then
   EXEC_ARGS="${EXEC_ARGS} --device-authen-algorithm=rsa,none"
 elif [ "$DV_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  EXEC_ARGS="${EXEC_ARGS} --device-authen-algorithm=rsa,mldsa-draft1"
+  EXEC_ARGS="${EXEC_ARGS} --device-authen-algorithm=rsa,mldsa"
 elif [ "$DV_SIGNING_SCHEME" == "mldsa" ]; then
-  EXEC_ARGS="${EXEC_ARGS} --device-authen-algorithm=none,mldsa-draft1"
+  EXEC_ARGS="${EXEC_ARGS} --device-authen-algorithm=none,mldsa"
 fi
 
 ### Output: Device FIP ###

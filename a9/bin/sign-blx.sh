@@ -161,7 +161,7 @@ function sign_blx() {
 	fi
 
 	if [ -z ${soc} ]; then
-		soc="s7d"
+		soc="a9"
 	fi
 
 	if [ -z ${build_type} ]; then

@@ -11,7 +11,7 @@ dbg_trace=1
 
 EXEC_BASEDIR=$(dirname $(readlink -f $0))
 ACPU_IMAGETOOL=
-OPENSSL=${EXEC_BASEDIR}/../../bin/openssl-dilithium
+OPENSSL_PQC=${OPENSSL_PQC:-${EXEC_BASEDIR}/../../bin/openssl-mldsa}
 
 declare -A sig_scheme_list
 sig_scheme_list["rsa"]="rsa"
@@ -27,9 +27,14 @@ ml_dsa_level_list["2"]="2"
 ml_dsa_level_list["3"]="3"
 ml_dsa_level_list["5"]="5"
 
+declare -A ml_dsa_openssl_name_list
+ml_dsa_openssl_name_list["2"]="ml-dsa-44"
+ml_dsa_openssl_name_list["3"]="ml-dsa-65"
+ml_dsa_openssl_name_list["5"]="ml-dsa-87"
+
 declare -A ml_dsa_version_list
 ml_dsa_version_list["draft1"]="draft1"
-#ml_dsa_version["final"]="final"
+ml_dsa_version_list["final"]="final"
 
 declare -A stage_list
 stage_list["root"]="root"
@@ -159,11 +164,11 @@ ml_dsa_sig() {
     for f in $files
     do
         if [ $ops == "verify" ]; then
-            trace "${OPENSSL} dgst -sha3-512 -verify $path/$f-pub.pem -keyform pem -signature $path/test-payload-${payload}-$f-pub.sig $test_vector_file"
-            ${OPENSSL} dgst -sha3-512 -verify $path/$f-pub.pem -keyform pem -signature $path/test-payload-${payload}-$f-pub.sig $test_vector_file
+            trace "${OPENSSL_PQC} dgst -sha3-512 -verify $path/$f-pub.pem -keyform pem -signature $path/test-payload-${payload}-$f-pub.sig $test_vector_file"
+            ${OPENSSL_PQC} dgst -sha3-512 -verify $path/$f-pub.pem -keyform pem -signature $path/test-payload-${payload}-$f-pub.sig $test_vector_file
         else
-            trace "${OPENSSL} dgst -sha3-512 -sign $path/$f-priv.pem -keyform pem -out $path/test-payload-${payload}-$f-pub.sig $test_vector_file"
-            ${OPENSSL} dgst -sha3-512 -sign $path/$f-priv.pem -keyform pem -out $path/test-payload-${payload}-$f-pub.sig $test_vector_file
+            trace "${OPENSSL_PQC} dgst -sha3-512 -sign $path/$f-priv.pem -keyform pem -out $path/test-payload-${payload}-$f-pub.sig $test_vector_file"
+            ${OPENSSL_PQC} dgst -sha3-512 -sign $path/$f-priv.pem -keyform pem -out $path/test-payload-${payload}-$f-pub.sig $test_vector_file
         fi
     done
     fi
@@ -175,6 +180,7 @@ ml_dsa_gen() {
     local path=$2
     local files=$3
     local size=$4
+    local version=$5
 
     echo "Generating trust chain $chain_num ${ml_dsa_algo_name^^}-${size} key ..."
 
@@ -182,10 +188,16 @@ ml_dsa_gen() {
     do
         local kpriv="$path/$f-priv.pem"
         local kpub="$path/$f-pub.pem"
-        ${OPENSSL} genpkey -algorithm dilithium${size} -outform PEM -out $kpriv
+        if [ $version == "final" ]; then
+            echo "Generate Final Spec ML-DSA key, Algorithm ${ml_dsa_openssl_name_list[$size]}"
+            ${OPENSSL_PQC} genpkey -algorithm ${ml_dsa_openssl_name_list[$size]} -outform PEM -out $kpriv
+        else
+            echo "Generate Draft Spec ML-DSA key, Algorithm dilithium${size}"
+            ${OPENSSL_PQC} genpkey -algorithm dilithium${size} -outform PEM -out $kpriv
+        fi
         echo $kpriv
         echo $kpub
-        ${OPENSSL} pkey -in $kpriv -outform PEM -pubout -out $kpub
+        ${OPENSSL_PQC} pkey -in $kpriv -outform PEM -pubout -out $kpub
     done
     fi
 }
@@ -353,7 +365,7 @@ is_hybrid=0
 rsa_algo_name="rsa"
 ml_dsa_level=""
 ml_dsa_algo_name="mldsa"
-ml_dsa_version=""
+ml_dsa_version="final"
 
 parse_main() {
     local i=0
@@ -445,7 +457,7 @@ trace "    verify-sig $verify_sig"
 trace " link-gen-file $link_gen_file"
 trace "    sig-scheme $sig_scheme"
 trace "        prefix $prefix_name"
-trace "       OPENSSL $OPENSSL"
+trace "       OPENSSL $OPENSSL_PQC"
 trace " link-lvl3-to-lvl2-file $link_lvl3_to_lvl2_file"
 
 if [ -z "$key_dir" ]; then
@@ -704,7 +716,7 @@ if [ $stage == "root" ]; then
     echo "Generate Root keys"
 
     rsa_gen "Root" "$root_key_path/key" "${PREFIX}root${rsa_algo_name}-0 ${PREFIX}root${rsa_algo_name}-1 ${PREFIX}root${rsa_algo_name}-2 ${PREFIX}root${rsa_algo_name}-3" $rsa_size
-    ml_dsa_gen "Root" "$root_key_path/key" "${PREFIX}root${ml_dsa_algo_name}-0 ${PREFIX}root${ml_dsa_algo_name}-1 ${PREFIX}root${ml_dsa_algo_name}-2 ${PREFIX}root${ml_dsa_algo_name}-3" $ml_dsa_level
+    ml_dsa_gen "Root" "$root_key_path/key" "${PREFIX}root${ml_dsa_algo_name}-0 ${PREFIX}root${ml_dsa_algo_name}-1 ${PREFIX}root${ml_dsa_algo_name}-2 ${PREFIX}root${ml_dsa_algo_name}-3" $ml_dsa_level $ml_dsa_version
 
     ek_gen "Root" "$root_key_path/epk" "${PREFIX}rootcert-epks.bin"
     nonce_gen "Root" "$root_key_path/nonce" "${PREFIX}rootkey-0-nonce.bin ${PREFIX}rootkey-1-nonce.bin ${PREFIX}rootkey-2-nonce.bin ${PREFIX}rootkey-3-nonce.bin"
@@ -726,7 +738,7 @@ if [ $stage == "boot-blobs" ]; then
         if [ $link_gen_file -eq 1 ]; then
             echo "Generate & link $stage chain #$i key"
             rsa_gen $i "${boot_blobs_key_path}/key" "${PREFIX}level-1-2-${rsa_algo_name}" $rsa_size
-            ml_dsa_gen $i "${boot_blobs_key_path}/key" "${PREFIX}level-1-2-${ml_dsa_algo_name}" $ml_dsa_level
+            ml_dsa_gen $i "${boot_blobs_key_path}/key" "${PREFIX}level-1-2-${ml_dsa_algo_name}" $ml_dsa_level $ml_dsa_version
             if [ $is_rsa -eq 1 ]; then
                 key_link $i "${boot_blobs_key_path}/key" "${PREFIX}level-1-2-${rsa_algo_name}" "${PREFIX}level-1-${rsa_algo_name} ${PREFIX}level-2-${rsa_algo_name}"
             fi
@@ -742,7 +754,7 @@ if [ $stage == "boot-blobs" ]; then
         else
             echo "Generate $stage chain #$i key"
             rsa_gen $i "${boot_blobs_key_path}/key" "${PREFIX}level-1-${rsa_algo_name} ${PREFIX}level-2-${rsa_algo_name}" $rsa_size
-            ml_dsa_gen $i "${boot_blobs_key_path}/key" "${PREFIX}level-1-${ml_dsa_algo_name} ${PREFIX}level-2-${ml_dsa_algo_name}" $ml_dsa_level
+            ml_dsa_gen $i "${boot_blobs_key_path}/key" "${PREFIX}level-1-${ml_dsa_algo_name} ${PREFIX}level-2-${ml_dsa_algo_name}" $ml_dsa_level $ml_dsa_version
 
             # TODO: Nonce and EK should be separated generated and linked here
             ek_gen $i "${boot_blobs_key_path}/epk" "${PREFIX}lvl1cert-epks.bin ${PREFIX}lvl2cert-epks.bin"
@@ -805,7 +817,7 @@ if [ $stage == "fip" ]; then
             echo "Generate ${stage^^} chain #$i key"
             rsa_gen $i "${fip_key_path}/key" "${PREFIX}bl31-level-3-${rsa_algo_name} ${PREFIX}bl32-level-3-${rsa_algo_name} ${PREFIX}bl40-level-3-${rsa_algo_name}" $rsa_size
             if [ $is_ml_dsa -eq 1 ]; then
-                ml_dsa_gen $i "${fip_key_path}/key" "${PREFIX}bl31-level-3-${ml_dsa_algo_name} ${PREFIX}bl32-level-3-${ml_dsa_algo_name} ${PREFIX}bl40-level-3-${ml_dsa_algo_name}" $ml_dsa_level
+                ml_dsa_gen $i "${fip_key_path}/key" "${PREFIX}bl31-level-3-${ml_dsa_algo_name} ${PREFIX}bl32-level-3-${ml_dsa_algo_name} ${PREFIX}bl40-level-3-${ml_dsa_algo_name}" $ml_dsa_level $ml_dsa_version
             fi
             ek_gen $i "${fip_key_path}/epk" "${PREFIX}bl31-lvl3cert-epks.bin ${PREFIX}bl32-lvl3cert-epks.bin ${PREFIX}bl40-lvl3cert-epks.bin"
             nonce_gen $i "${fip_key_path}/nonce" "${PREFIX}bl31-lvl3key-nonce.bin ${PREFIX}bl32-lvl3key-nonce.bin ${PREFIX}bl40-lvl3key-nonce.bin"
@@ -813,7 +825,7 @@ if [ $stage == "fip" ]; then
             if [ "$prefix_name" == "dv" ] || [ "$prefix_name" == "none" ]; then
                 rsa_gen $i "${fip_key_path}/key" "${PREFIX}bl30-level-3-${rsa_algo_name} ${PREFIX}bl33-level-3-${rsa_algo_name} ${PREFIX}krnl-level-3-${rsa_algo_name}" $rsa_size
                 if [ $is_ml_dsa -eq 1 ]; then
-                    ml_dsa_gen $i "${fip_key_path}/key" "${PREFIX}bl30-level-3-${ml_dsa_algo_name} ${PREFIX}bl33-level-3-${ml_dsa_algo_name} ${PREFIX}krnl-level-3-${ml_dsa_algo_name}" $ml_dsa_level
+                    ml_dsa_gen $i "${fip_key_path}/key" "${PREFIX}bl30-level-3-${ml_dsa_algo_name} ${PREFIX}bl33-level-3-${ml_dsa_algo_name} ${PREFIX}krnl-level-3-${ml_dsa_algo_name}" $ml_dsa_level $ml_dsa_version
                 fi
                 ek_gen $i "${fip_key_path}/epk" "${PREFIX}bl30-lvl3cert-epks.bin ${PREFIX}bl33-lvl3cert-epks.bin ${PREFIX}krnl-lvl3cert-epks.bin"
                 nonce_gen $i "${fip_key_path}/nonce" "${PREFIX}bl30-dvlvl3key-nonce.bin ${PREFIX}bl33-dvlvl3key-nonce.bin ${PREFIX}krnl-dvlvl3key-nonce.bin"

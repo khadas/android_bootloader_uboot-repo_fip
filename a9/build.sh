@@ -150,7 +150,7 @@ function mk_bl2ex() {
 			--infile-bl2x-payload=${payload}/bl2x.bin \
 			--infile-dvinit-params=${payload}/device_acs.bin \
 			--infile-csinit-params=${payload}/chip_acs.bin \
-			--scs-family=s7d \
+			--scs-family=a9 \
 			--outfile-bb1st=${output}/bb1st.sto.bin \
 			--outfile-blob-bl2e=${output}/blob-bl2e.sto.bin \
 			--outfile-blob-bl2x=${output}/blob-bl2x.bin
@@ -163,7 +163,7 @@ function mk_bl2ex() {
 			--infile-bl2x-payload=${payload}/bl2x.bin \
 			--infile-dvinit-params=${payload}/device_acs.bin \
 			--infile-csinit-params=${payload}/chip_acs.bin \
-			--scs-family=s7d \
+			--scs-family=a9 \
 			--outfile-bb1st=${output}/bb1st.usb.bin \
 			--outfile-blob-bl2e=${output}/blob-bl2e.usb.bin \
 			--outfile-blob-bl2x=${output}/blob-bl2x.bin
@@ -523,7 +523,7 @@ function mk_uboot() {
 	sector=512
 	seek=0
 	seek_sector=0
-	dateStamp=S7D-${CHIPSET_NAME}-`date +%y%m%d%H%M%S`
+	dateStamp=A9-${CHIPSET_NAME}-`date +%y%m%d%H%M%S`
 
 	echo @AMLBOOT > ${file_info_cfg_temp}
 	dd if=${file_info_cfg_temp} of=${file_info_cfg} bs=1 count=8 conv=notrunc &> /dev/null
@@ -703,7 +703,7 @@ function convert_and_rename_blx() {
 			case "${BLX_NAME[$loop]}" in
 				bl2)
 					cmd=("create-boot-blobs"
-						"--scs-family=s7d")
+						"--scs-family=a9")
 					in_arg=--infile-blob-bb1st-ref
 					out_arg=--outfile-bb1st
 					;;
@@ -711,7 +711,7 @@ function convert_and_rename_blx() {
 					case "${BLX_NAME[$loop]}" in
 						bl2e|bl2x)
 							cmd=("create-boot-blobs"
-								"--scs-family=s7d")
+								"--scs-family=a9")
 							;;
 						*)
 							cmd=("create-device-fip"
@@ -728,14 +728,14 @@ function convert_and_rename_blx() {
 			esac
 			case "${CS_SIGNING_SCHEME}" in
 				rsa) cs_algo_arg="rsa,none" ;;
-				rsa-mldsa) cs_algo_arg="rsa,mldsa-draft1" ;;
+				rsa-mldsa) cs_algo_arg="rsa,mldsa" ;;
 				*) echo "Error: CS_SIGNING_SCHEME $CS_SIGNING_SCHEME"
 					exit 1 ;;
 			esac
 			./${FIP_FOLDER}${CUR_SOC}/binary-tool/acpu-imagetool "${cmd[@]}" \
 					--chipset-authen-algorithm=$cs_algo_arg \
 					--device-authen-algorithm=rsa,none \
-					--blobin-device-authen-algorithm=rsa,mldsa-draft1 \
+					--blobin-device-authen-algorithm=rsa,mldsa \
 					${in_arg}="$f" \
 					${out_arg}="$cleaned"
 			ret_arg=$?

@@ -3,12 +3,12 @@
 # Rules
 #
 
-DEVICE_SCS_KEY_TOP ?= $(CURDIR)/keys/dev-keys/s7d/device/
+DEVICE_SCS_KEY_TOP ?= $(CURDIR)/keys/dev-keys/a9/device/
 DEVICE_ROOTRSA_INDEX ?= 0
-PROJECT ?= s905x5m
-SOC_FAMILY ?= s7d
-CS_SIGNING_SCHEME ?= rsa
-DV_SIGNING_SCHEME ?= rsa
+PROJECT ?= a311y3
+SOC_FAMILY ?= a9
+CS_SIGNING_SCHEME ?= rsa-mldsa
+DV_SIGNING_SCHEME ?= rsa-mldsa
 DEVICE_SCS_SEGID ?= 0x0
 DEVICE_VENDOR_SEGID ?= 0x0
 DEVICE_SCS_VERS ?= 0x0

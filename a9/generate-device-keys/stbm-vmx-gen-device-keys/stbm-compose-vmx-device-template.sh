@@ -190,7 +190,7 @@ if [ -z "$template_dir" ]; then
 else
 	${EXEC_BASEDIR}/../bin/gen_scs_root_hash.sh --rootkey-index $rootkey_index --key-dir "$key_dir" --trust-chain device-vendor \
         --project "$part" --device-soc "$device_soc" --template-dir "$template_dir" --sig-scheme rsa \
-        --ml-dsa-version draft1 --scs-family s7d --template-layout rsa --fip-header-layout mini --ops create-device-fip \
+        --ml-dsa-version final --scs-family a9 --template-layout rsa --fip-header-layout mini --ops create-device-fip \
         ${device_fip_arb_args}
 
 	cp ${key_dir}/fip/template/${part}/trustchain-$rootkey_index/device-fip-header.bin ${OUTDIR_TEMPLATE_DEVICE_FIP_HEADER}/device-fip-header.bin

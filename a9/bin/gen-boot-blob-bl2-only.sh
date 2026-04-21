@@ -70,29 +70,29 @@ BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl1=${BASEDIR_RSAKEY_LVLX_BL
 BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl2=${BASEDIR_RSAKEY_LVLX_BL2}/level-2-rsa-priv.pem"
 
 if [ "$CS_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl1-pqc=${BASEDIR_RSAKEY_LVLX_BL2}/level-1-mldsa-draft1-priv.pem"
-  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl2-pqc=${BASEDIR_RSAKEY_LVLX_BL2}/level-2-mldsa-draft1-priv.pem"
+  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl1-pqc=${BASEDIR_RSAKEY_LVLX_BL2}/level-1-mldsa-priv.pem"
+  BB1ST_ARGS="${BB1ST_ARGS} --infile-signkey-chipset-lvl2-pqc=${BASEDIR_RSAKEY_LVLX_BL2}/level-2-mldsa-priv.pem"
 fi
 
 
 if [ "$CS_SIGNING_SCHEME" == "rsa" ]; then
   BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=rsa,none"
 elif [ "$CS_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=rsa,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=rsa,mldsa"
 elif [ "$CS_SIGNING_SCHEME" == "mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=none,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=none,mldsa"
 fi
 if [ "$DV_SIGNING_SCHEME" == "rsa" ]; then
   BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=rsa,none"
 elif [ "$DV_SIGNING_SCHEME" == "rsa-mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=rsa,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=rsa,mldsa"
 elif [ "$DV_SIGNING_SCHEME" == "mldsa" ]; then
-  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=none,mldsa-draft1"
+  BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=none,mldsa"
 fi
 ### Input: pre-generated ProtKey for payloads
 BB1ST_ARGS="${BB1ST_ARGS} --infile-aes256-bl2-payload=${BASEDIR_AESKEY_PROT_BL2}/genkey-prot-bl2.bin"
 
-BB1ST_ARGS="${BB1ST_ARGS} --scs-family=s7d"
+BB1ST_ARGS="${BB1ST_ARGS} --scs-family=a9"
 
 ### Features, flags and switches ###
 

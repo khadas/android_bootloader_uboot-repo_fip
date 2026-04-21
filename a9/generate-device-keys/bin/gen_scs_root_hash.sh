@@ -26,7 +26,7 @@ ml_dsa_level_list["5"]="5"
 
 declare -A ml_dsa_version_list
 ml_dsa_version_list["draft1"]="draft1"
-#ml_dsa_version["final"]="final"
+ml_dsa_version_list["final"]="final"
 
 declare -A ops_list
 ops_list["create-boot-blobs"]="create-boot-blobs"
@@ -79,21 +79,23 @@ function get_mldsa_authen_algo {
         echo "Error: Incorrect signature scheme: ${scheme}"
         return -1
     elif [ ${tmp} == "mldsa" ] || [ ${tmp} == "rsa-mldsa" ]; then
-	if [ -z "$version" ]; then
-            echo "Error: Missing ML-DSA version"
-	    return -1
-	fi
+		if [ -z "$version" ]; then
+			echo "Error: Missing ML-DSA version"
+			return -1
+		fi
 
-	# FIXME: Hardcoded to "draft1"
-        local tmp2="draft1"
-        #local tmp2=${ml_dsa_version_list[$version]}
-	#if [ "${tmp2}" == "" ]; then
-        #    echo "Error: Invalid ML-DSA version $version"
-        #    return -1
-	#fi
+		local tmp2=${ml_dsa_version_list[$version]}
+		if [ "${tmp2}" == "" ]; then
+			echo "Error: Invalid ML-DSA version $version"
+			return -1
+		fi
 
-        eval $__resultvar="mldsa-${tmp2}"
-	return 0
+		if [ "${tmp2}" != "final" ]; then
+			eval $__resultvar="mldsa-${tmp2}"
+		else
+			eval $__resultvar="mldsa"
+		fi
+		return 0
     else
         eval $__resultvar="none"
         return 0
@@ -248,7 +250,7 @@ parse_main() {
 #
 
 OPS=""
-FIP_HEADER_LAYOUT="full"
+FIP_HEADER_LAYOUT="mini"
 PREFIX="cs-"
 EXEC_BASEDIR=$(dirname $(readlink -f $0))
 if [ -z "${ACPU_IMAGETOOL}" ]; then
@@ -290,7 +292,7 @@ is_hybrid=0
 rsa_algo_name="rsa"
 ml_dsa_level=""
 ml_dsa_algo_name="mldsa"
-ml_dsa_version=""
+ml_dsa_version="final"
 
 COMMON_CREATE_BOOT_BLOBS_ARGS=""
 COMMON_CREATE_BOOT_BLOBS_CS_ARGS=""
@@ -366,7 +368,7 @@ fi
 FIP_HEADER_LAYOUT=$tmp
 
 if [ -z "$sig_scheme" ]; then
-	sig_scheme="rsa"
+	sig_scheme="rsa-mldsa"
 fi
 
 tmp=${sig_scheme_list[$sig_scheme]}
@@ -468,7 +470,6 @@ else
     fi
 fi
 
-# FIXME: Hard code to "draft1"
 # TODO: Is SOC die passed down during template and signing operation?
 if [ ${trust_chain^^} == "DEVICE-VENDOR" ]; then
 	if [ "$device_soc" == "s6" ]; then
@@ -477,6 +478,9 @@ if [ ${trust_chain^^} == "DEVICE-VENDOR" ]; then
 		template_ext=".$sig_scheme.$cs_sig_scheme"
 	elif [ "$device_soc" == "s7d" ]; then
 		cs_sig_scheme="${template_layout:-rsa}"
+		template_ext=".$sig_scheme.$cs_sig_scheme"
+	elif [ "$device_soc" == "a9" ]; then
+		cs_sig_scheme="${template_layout:-rsa-mldsa}"
 		template_ext=".$sig_scheme.$cs_sig_scheme"
 	else
 		template_ext=""

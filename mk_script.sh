@@ -168,7 +168,7 @@ function should_keep_filename() {
 	local cur_soc="$1"
 	local f="$2"
 	case "$cur_soc" in
-		s7d|s6) ;;
+		s7d|s6|a9) ;;
 		*) return 1;;
 	esac
 

@@ -53,7 +53,7 @@ project=""
 rootkey_index=0
 output_dir=""
 ml_dsa_algo_name="mldsa"
-ml_dsa_version=""
+ml_dsa_version="final"
 
 parse_main() {
 	local i=0
