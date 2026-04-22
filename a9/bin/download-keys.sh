@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: GPL-2.0
+#!/bin/bash
 #
 # Copyright (C) 2025 Amlogic, Inc. All rights reserved.
 #
-
-#!/bin/bash
 
 EXEC_BASEDIR=$(dirname $(readlink -f $0))
 BASEDIR_TOP=$(readlink -f ${EXEC_BASEDIR}/..)

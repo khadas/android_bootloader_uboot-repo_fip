@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: GPL-2.0
+#!/bin/bash
 #
 # Copyright (C) 2025 Amlogic, Inc. All rights reserved.
 #
-
-#!/bin/bash
 
 # include uboot pre-build macros
 #declare CONFIG_FILE=("${buildtree}/.config")
@@ -143,8 +141,8 @@ function mk_bl2ex() {
 	fi
 
 	./${FIP_FOLDER}${CUR_SOC}/binary-tool/acpu-imagetool create-boot-blobs \
-			--chipset-authen-algorithm=rsa,none \
-			--device-authen-algorithm=rsa,none \
+			--chipset-authen-algorithm=rsa,mldsa \
+			--device-authen-algorithm=rsa,mldsa \
 			--infile-bl2-payload=${payload}/bl2.bin.sto \
 			--infile-bl2e-payload=${payload}/bl2e.bin.sto \
 			--infile-bl2x-payload=${payload}/bl2x.bin \
@@ -156,8 +154,8 @@ function mk_bl2ex() {
 			--outfile-blob-bl2x=${output}/blob-bl2x.bin
 
 	./${FIP_FOLDER}${CUR_SOC}/binary-tool/acpu-imagetool create-boot-blobs \
-			--chipset-authen-algorithm=rsa,none \
-			--device-authen-algorithm=rsa,none \
+			--chipset-authen-algorithm=rsa,mldsa \
+			--device-authen-algorithm=rsa,mldsa \
 			--infile-bl2-payload=${payload}/bl2.bin.usb \
 			--infile-bl2e-payload=${payload}/bl2e.bin.usb \
 			--infile-bl2x-payload=${payload}/bl2x.bin \
@@ -300,8 +298,8 @@ function mk_devfip() {
 			--outfile-device-fip=${output}/device-fip.bin \
 			--header-layout=mini \
 			--size-payload-bl30=${BL30_BIN_SIZE}	\
-			--chipset-authen-algorithm=rsa,none \
-			--device-authen-algorithm=rsa,none
+			--chipset-authen-algorithm=rsa,mldsa \
+			--device-authen-algorithm=rsa,mldsa
 
 	if [ ! -f ${output}/device-fip.bin ]; then
 		echo "Error: ${output}/device-fip.bin does not exist... abort"
@@ -759,7 +757,7 @@ function process_blx() {
 		if [ "NULL" != "${BLX_RAWBIN_NAME[$loop]}" ] && \
 			[ -n "${BLX_RAWBIN_NAME[$loop]}" ] && \
 			[ -f ${BUILD_PATH}/${BLX_RAWBIN_NAME[$loop]} ]; then
-			# blx signed output filename is without rsa-mldsa.rsa suffix because it does
+			# blx signed output filename is without rsa-mldsa.rsa-mldsa suffix because it does
 			# not need to be converted.
 			local output="${BUILD_PATH}/${BLX_BIN_NAME[$loop]%.rsa-mldsa.${CS_SIGNING_SCHEME}}"
 			if [ -n "${CONFIG_FORMER_SIGN}" ]; then

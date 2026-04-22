@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: GPL-2.0
+#!/bin/bash
 #
 # Copyright (C) 2025 Amlogic, Inc. All rights reserved.
 #
-
-#!/bin/bash
 
 EXEC_BASEDIR=$(dirname $(readlink -f $0))
 BASEDIR_TOP=$(readlink -f ${EXEC_BASEDIR}/..)
@@ -171,8 +169,8 @@ function sign_blx() {
 	# Allow sig scheme to be passed from argument or env
 	dv_sig_scheme=${dv_sig_scheme:-${DV_SIGNING_SCHEME}}
 	cs_sig_scheme=${cs_sig_scheme:-${CS_SIGNING_SCHEME}}
-	dv_sig_scheme=${dv_sig_scheme:-rsa}
-	cs_sig_scheme=${cs_sig_scheme:-rsa}
+	dv_sig_scheme=${dv_sig_scheme:-rsa-mldsa}
+	cs_sig_scheme=${cs_sig_scheme:-rsa-mldsa}
 
 	mkdir ${BASEDIR_BUILD}
 

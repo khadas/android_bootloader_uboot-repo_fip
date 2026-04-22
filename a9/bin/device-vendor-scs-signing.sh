@@ -133,7 +133,7 @@ function mk_uboot() {
 	sector=512
 	seek=0
 	seek_sector=0
-	dateStamp=S7D-${part}-`date +%y%m%d%H%M%S`
+	dateStamp=A9-${part}-`date +%y%m%d%H%M%S`
 
 	echo @AMLBOOT > ${file_info_cfg_temp}
 	dd if=${file_info_cfg_temp} of=${file_info_cfg} bs=1 count=8 conv=notrunc &> /dev/null
@@ -179,7 +179,6 @@ function mk_uboot() {
 	mv -f ${file_info_cfg}.sha256 ${file_info_cfg}
 
 	dd if=${file_info_cfg} of=${bootloader} bs=512 seek=540 conv=notrunc status=none
-	dd if=${EXEC_BASEDIR}/hdr_revA of=${bootloader} bs=512 seek=543 conv=notrunc status=none
 
 	if [ ${storage_type_suffix} == ".sto" ]; then
 		total_size=$[total_size+512]
@@ -391,13 +390,13 @@ esac
 
 if [ -f "${input_dir}/bl33.bin.org" ]; then
 	${EXEC_BASEDIR}/add-device-keys-bl33.sh --add-device-keys --key-dir ${key_dir} --project ${part} --sig-scheme ${sig_scheme} \
-		--input ${input_dir}/bl33.bin.org --output ${input_dir}/bl33.bin.temp
+		--input ${input_dir}/bl33.bin.org --output ${input_dir}/bl33.bin.temp --rootkey-index ${rootkey_index}
 	amfc_compress ${input_dir} 9
 	dd if=/dev/zero of=${input_dir}/bl33-payload.bin bs=${BL33_BIN_SIZE} count=1 &> /dev/null
 	dd if=${input_dir}/bl33.bin of=${input_dir}/bl33-payload.bin conv=notrunc &> /dev/null
 else
 	${EXEC_BASEDIR}/add-device-keys-bl33.sh --add-device-keys --key-dir ${key_dir} --project ${part} --sig-scheme ${sig_scheme} \
-		--input ${input_dir}/bl33-payload.bin --output ${input_dir}/bl33-payload.bin
+		--input ${input_dir}/bl33-payload.bin --output ${input_dir}/bl33-payload.bin --rootkey-index ${rootkey_index}
 fi
 
 fw_arb_cfg=${arb_config}

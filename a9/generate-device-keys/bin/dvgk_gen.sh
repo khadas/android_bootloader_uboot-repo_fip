@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: GPL-2.0
+#!/bin/bash -e
 #
 # Copyright (C) 2025 Amlogic, Inc. All rights reserved.
 #
-
-#!/bin/bash -e
 
 #set -x
 version=1.0

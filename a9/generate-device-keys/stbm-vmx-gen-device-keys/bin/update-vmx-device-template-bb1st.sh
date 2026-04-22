@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: GPL-2.0
+#!/bin/bash
 #
 # Copyright (C) 2025 Amlogic, Inc. All rights reserved.
 #
-
-#!/bin/bash
 
 set -e
 #set -x
@@ -245,6 +243,9 @@ BB1ST_ARGS="${BB1ST_ARGS} --feature-device-root-pubrsa-prot-mrk"
 BB1ST_ARGS="${BB1ST_ARGS} --switch-device-sign-blob=0"
 
 BB1ST_ARGS="${BB1ST_ARGS} --scs-family=a9"
+
+BB1ST_ARGS="${BB1ST_ARGS} --chipset-authen-algorithm=rsa,mldsa"
+BB1ST_ARGS="${BB1ST_ARGS} --device-authen-algorithm=rsa,none"
 
 ### Output: blobs ###
 BB1ST_ARGS="${BB1ST_ARGS} --outfile-bb1st=${BASEDIR_OUTPUT_BLOB}/bb1st${storage_type}.bin.device"
