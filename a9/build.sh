@@ -567,7 +567,6 @@ function mk_uboot() {
 	mv -f ${file_info_cfg}.sha256 ${file_info_cfg}
 
 	dd if=${file_info_cfg} of=${bootloader} bs=512 seek=540 conv=notrunc status=none
-	dd if=${MAIN_FOLDER}/fip/${CUR_SOC}/bin/hdr_revA of=${bootloader} bs=512 seek=543 conv=notrunc status=none
 
 	if [ ${storage_type_suffix} == ".sto" ]; then
 		echo "Image SDCARD"
