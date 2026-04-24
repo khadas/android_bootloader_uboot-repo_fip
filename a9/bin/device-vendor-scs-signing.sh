@@ -50,6 +50,15 @@ function attach_blob_hdr () {
     bb1st=${bb1st_folder}
 }
 
+check_opt_boolean() {
+    if [ -n "$2" ]; then
+        if [ "$2" != "true" ] && [ "$2" != "false" ]; then
+            echo Error: invalid value $1: \""$2"\"
+            exit 1
+        fi
+    fi
+}
+
 function mk_uboot() {
 
 	output_images=$1
@@ -239,6 +248,7 @@ Usage: $(basename $0) --help | --version
 		{--rootkey-index [0 | 1 | 2 | 3]} \\
 		{--chipset-variant <chipset-variant>} \\
 		{--arb-config <arb-config-file>} \\
+		{--disable-device-aes-crypto true} \\
 		--out-dir <output-dir>
 EOF
     exit 1
@@ -302,6 +312,9 @@ parse_main() {
 		;;
             --arb-config)
                 arb_config="${argv[$i]}"
+		;;
+            --disable-device-aes-crypto)
+                disable_device_aes_crypto="${argv[$i]}"
 		;;
             --out-dir)
                 output_dir="${argv[$i]}"
@@ -408,6 +421,10 @@ if [ -s "${fw_arb_cfg}" ]; then
 	export DEVICE_TEE_VERS=${DEVICE_TEE_VERS}
 	export DEVICE_REE_VERS=${DEVICE_REE_VERS}
 	export DEVICE_SCS_LVL1CERT_VERS_SUBMASK=${DEVICE_SCS_LVL1CERT_VERS_SUBMASK}
+fi
+
+if [ "$disable_device_aes_crypto" == "true" ]; then
+    export DEVICE_NO_CRYPTO_AES=y
 fi
 
 #export DEVICE_SCS_KEY_TOP=$(pwd)/${key_dir}
