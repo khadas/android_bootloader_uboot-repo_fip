@@ -942,6 +942,11 @@ function build_signed() {
 function copy_other_soc() {
 	cp ${BL33_BUILD_FOLDER}${BOARD_DIR}/firmware/acs.bin ${BUILD_PATH}/device_acs.bin -f
 
+	if [ -n "${CHIPSET_VARIANT_SUFFIX}" ]; then
+		#need restore old version's acs head structure and its crc
+		echo "2f89dad6"| sed -e 's/\(..\)/\1\n/g' | tac | tr -d '\n' |xxd -r -p |dd of=${BUILD_PATH}/device_acs.bin bs=1 seek=8 count=4 conv=notrunc status=none
+	fi
+
 	if [ ! -f ${BUILD_PATH}/chip_acs.bin ]; then
 		cp ./${FIP_FOLDER}${CUR_SOC}/chip_acs.bin ${BUILD_PATH}/chip_acs.bin -f
 	fi
