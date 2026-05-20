@@ -1203,12 +1203,20 @@ pem_to_bin() {
         cp $input $output
     fi
 
-    local pycmd="import sys; \
+    if ! command -v python2 >/dev/null 2>&1; then
+        if [ "$n0inv128_enable" = True ] || [ "$n0inv128_enable" = true ]; then
+            "${TOOL_PATH}/pem_extract_pubkey_py3.py" --n0inv128Enable "$input" "$output"
+        else
+            "${TOOL_PATH}/pem_extract_pubkey_py3.py" "$input" "$output"
+        fi
+    else
+        local pycmd="import sys; \
                  sys.path.append(\"${TOOL_PATH}\"); \
                  import pem_extract_pubkey; \
                  sys.stdout.write(pem_extract_pubkey.extract_pubkey( \
                     \"$input\", headerMode=False, n0inv128Enable=$n0inv128_enable));"
-    /usr/bin/env python -c "$pycmd" > $output
+        /usr/bin/env python -c "$pycmd" > $output
+    fi
 }
 
 # Create and sign FIP

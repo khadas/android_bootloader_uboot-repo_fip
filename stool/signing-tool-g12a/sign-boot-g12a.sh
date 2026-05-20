@@ -490,12 +490,16 @@ pem_to_bin() {
         cp $input $output
     fi
 
-    local pycmd="import sys; \
-                 sys.path.append(\"${TOOL_PATH}\"); \
-                 import pem_extract_pubkey; \
-                 sys.stdout.write(pem_extract_pubkey.extract_pubkey( \
-                    \"$input\", headerMode=False));"
-    /usr/bin/env python -c "$pycmd" > $output
+    if ! command -v python2 >/dev/null 2>&1; then
+            "${TOOL_PATH}/pem_extract_pubkey_py3.py" "$input" "$output"
+    else
+        local pycmd="import sys; \
+                     sys.path.append(\"${TOOL_PATH}\"); \
+                     import pem_extract_pubkey; \
+                     sys.stdout.write(pem_extract_pubkey.extract_pubkey( \
+                        \"$input\", headerMode=False));"
+        /usr/bin/env python -c "$pycmd" > $output
+    fi
 }
 
 # function: add control block for upgrade check/defnedkey
