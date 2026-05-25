@@ -30,7 +30,7 @@ declare -x BL30_SELECT=""
 declare ADVANCED_BOOTLOADER=""
 
 declare DEFCFG_FOLDER="board/amlogic/defconfigs"
-declare DEFCFG_FOLDER3="configs/amlogic"
+declare DEFCFG_FOLDER3="board/khadas/defconfigs"
 
 # for make clean
 declare BL33_PATH1="bl33/v2015"

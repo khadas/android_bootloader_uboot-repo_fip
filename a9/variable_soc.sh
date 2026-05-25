@@ -188,6 +188,8 @@ declare CONFIG_SOC_NAME="a9"
 
 if [ "${BL30_SELECT}" == "a9_by401" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="by401_a311y3"
+elif [ "${BL30_SELECT}" == "a9_kvim-5" ]; then
+	declare CONFIG_BOARD_PACKAGE_NAME="kvim-5_a311y3"
 elif [ "${BL30_SELECT}" == "a9_by408" ]; then
 	declare CONFIG_BOARD_PACKAGE_NAME="by408_a311y3"
 elif [ "${BL30_SELECT}" == "a9_by409" ]; then
