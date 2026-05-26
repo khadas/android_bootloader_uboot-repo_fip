@@ -342,9 +342,6 @@ postfix=.device.signed
 mk_uboot ${output_dir} ${input_dir} ${postfix} .sto ${chipset_variant_suffix}
 mk_uboot ${output_dir} ${input_dir} ${postfix} .usb ${chipset_variant_suffix}
 
-source ./fip/${CUR_SOC}/variable_soc.sh
-./fip/tools/gen_spl_tpl.sh ${postfix} ${BL30_BIN_SIZE} ${BLX_BIN_SIZE[5]} ${BLX_BIN_SIZE[6]} ${BLX_BIN_SIZE[7]} ${BL33_BIN_SIZE}
-
 if [ -d ${temp_dir} ]; then
 	rm -rf ${temp_dir}
 fi

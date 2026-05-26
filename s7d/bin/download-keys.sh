@@ -15,7 +15,7 @@ CHIPSET_REMOTE_NAME="/keys/${key_type}/${soc}/chipset/keys"
 CHIPSET_LOCAL_NAME="/keys/${key_type}/${soc}/chipset"
 
 #device repo-name
-DEVICE_REPO_FOLDER="/keys/${key_type}/${soc}/device/"
+DEVICE_REPO_FOLDER="/keys/dev-keys/common/device/"
 DEVICE_REPO_NAME[0]="boot-blobs"
 DEVICE_REPO_NAME[1]="fip"
 
@@ -28,6 +28,9 @@ elif [ ${key_name} == "device"  ]; then
 	do
 		if [ ! -d ${key_path}/${NAME} ]; then
 			git clone ${REPO_ADDR_HEAD}${DEVICE_REPO_FOLDER}${NAME} ${key_path}/${NAME}
+			cd ${key_path}/${NAME}
+			git checkout projects/${soc}
+			cd -
 		fi
 	done
 fi
