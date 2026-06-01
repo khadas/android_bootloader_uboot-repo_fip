@@ -117,7 +117,7 @@ EXEC_ARGS="${EXEC_ARGS} --infile-blob-bl32=${BASEDIR_CHIPSET_TEMPLATE}/blob-bl32
 ### Features, flags and switches ###
 EXEC_ARGS="${EXEC_ARGS} --header-layout=mini"
 #v1.3.0-test12 support 3 sizes of bl30: 94208, 90112, default 65536
-EXEC_ARGS="${EXEC_ARGS} --size-payload-bl30=94208"
+EXEC_ARGS="${EXEC_ARGS} --size-payload-bl30=102400"
 
 # arb info
 EXEC_ARGS="${EXEC_ARGS} --val-device-vendor-segid=${DEVICE_VENDOR_SEGID}"
