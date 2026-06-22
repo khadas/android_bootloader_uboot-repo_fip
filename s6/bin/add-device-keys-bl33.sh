@@ -28,7 +28,7 @@ Usage: $(basename $0) --help
        $(basename $0) --add-device-keys	\\
 		--key-dir <key-dir> \\
 		--project <project-name> \\
-		{--sig-scheme [rsa-only | rsa-mldsa-hybrid | mldsa-only]} \\
+		{--sig-scheme [rsa | rsa-mldsa ]} \\
 		--input  <input img> \\
 		{--rootkey-index [0 | 1 | 2 | 3]} \\
 		--output <output img>
@@ -177,9 +177,6 @@ case "$sig_scheme" in
 		;;
 	rsa-mldsa|rsa-mldsa-hybrid)
 		sig_scheme=rsa-mldsa
-		;;
-	mldsa|mldsa-only)
-		sig_scheme=mldsa
 		;;
 	*) usage ;;
 esac

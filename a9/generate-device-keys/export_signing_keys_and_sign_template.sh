@@ -40,7 +40,7 @@ Usage: $(basename $0) --help | --version
 
        $(basename $0)
 		--key-dir <key-dir> \\
-		{--sig-scheme [rsa-only | rsa-mldsa-hybrid]} \\
+		{--sig-scheme [rsa | rsa-mldsa]} \\
 		{--project <project-name>} \\
 		--template-dir  <template-dir> \\
 		--rootkey-index [0 | 1 | 2 | 3] \\
@@ -163,9 +163,6 @@ case "$sig_scheme" in
 		;;
 	rsa-mldsa|rsa-mldsa-hybrid)
 		sig_scheme=rsa-mldsa
-		;;
-	mldsa|mldsa-only)
-		sig_scheme=mldsa
 		;;
 	*) usage ;;
 esac

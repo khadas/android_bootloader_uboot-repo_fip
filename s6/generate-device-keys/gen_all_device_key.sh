@@ -41,7 +41,7 @@ Usage: $(basename $0) --help | --version
 		$(basename $0)
 		--key-dir <key-dir> \\
 		{--rsa-size [2048 | 4096]} \\
-		--sig-scheme [rsa-only | rsa-mldsa-hybrid] \\
+		--sig-scheme [rsa | rsa-mldsa] \\
 		{--ml-dsa-level [2 | 3 | 5]} \\
 		{--project <project-name>} \\
 		--template-dir  <template-dir> \\
@@ -189,10 +189,6 @@ case "$sig_scheme" in
 	rsa-mldsa|rsa-mldsa-hybrid)
 		sig_scheme=rsa-mldsa
 		sig_scheme_full=rsa-mldsa-draft1
-		;;
-	mldsa|mldsa-only)
-		sig_scheme=mldsa
-		sig_scheme_full=mldsa-draft1
 		;;
 	*) usage ;;
 esac
