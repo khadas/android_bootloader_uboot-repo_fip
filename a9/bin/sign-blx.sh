@@ -5,6 +5,7 @@
 
 EXEC_BASEDIR=$(dirname $(readlink -f $0))
 BASEDIR_TOP=$(readlink -f ${EXEC_BASEDIR}/..)
+AMFCTOOL=${EXEC_BASEDIR}/../../tools/aml_zstd
 
 #
 # Settings
@@ -34,6 +35,32 @@ function split_ddrfw_from_chipacs() {
 	rm -rf ${output1}.tmp ${output2}.tmp
 
 	return
+}
+
+function compress_binary() {
+	local path=$1
+	local comp_lv=$2
+	local blx=$3
+	local size=$4
+	amfc_zstd_hdr=$1/amfc_zstd_hdr.bin
+	${AMFCTOOL} $1/$3-payload.bin -$comp_lv -o $1/$3-payload.bin.zstd
+	bin_org_size=`stat -c %s $1/$3-payload.bin`
+	bin_zstd_size=`stat -c %s $1/$3-payload.bin.zstd`
+	printf "%s" "ZSTD" >  $amfc_zstd_hdr
+
+	printf "%02x%02x%02x%02x" $[(bin_org_size) & 0xff] \
+	$[((bin_org_size) >> 8) & 0xff] $[((bin_org_size) >> 16) & 0xff] \
+	$[((bin_org_size) >> 24) & 0xff] | xxd -r -ps >>  $amfc_zstd_hdr
+
+	printf "%02x%02x%02x%02x" $[(bin_zstd_size) & 0xff] \
+	$[((bin_zstd_size) >> 8) & 0xff] $[((bin_zstd_size) >> 16) & 0xff] \
+	$[((bin_zstd_size) >> 24) & 0xff] | xxd -r -ps >>  $amfc_zstd_hdr
+
+	cat $amfc_zstd_hdr $1/$3-payload.bin.zstd > $1/$3-payload.bin.tmp
+
+	dd if=/dev/zero of=${BASEDIR_BUILD}/$3-payload.bin bs=$4 count=1  &> /dev/null
+	dd if=$1/$3-payload.bin.tmp of=$1/$3-payload.bin conv=notrunc  &> /dev/null
+	rm $amfc_zstd_hdr -f
 }
 
 function parse_extra_args() {
@@ -222,6 +249,7 @@ function sign_blx() {
 		dd if=${input} of=${BASEDIR_BUILD}/${blxname}-payload.bin conv=notrunc  &> /dev/null
 		if [ ${blxname} == "bl31" ]; then
 			${EXEC_BASEDIR}/pack_aucpu_key.sh ${blxname:2:2} ${BASEDIR_BUILD} ${BASEDIR_BUILD} ${chipset_name} ${key_type} ${soc}
+			compress_binary ${BASEDIR_BUILD} 9 ${blxname} 262144
 		fi
 		${EXEC_BASEDIR}/gen-bl3x-blobs.sh ${blxname:2:2} ${BASEDIR_BUILD} ${BASEDIR_BUILD} ${chipset_name} ${key_type} ${soc} ${dv_sig_scheme} ${cs_sig_scheme}
 	fi
