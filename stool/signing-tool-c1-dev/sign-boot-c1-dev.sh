@@ -598,7 +598,7 @@ pem_to_bin() {
                  import pem_extract_pubkey; \
                  sys.stdout.write(pem_extract_pubkey.extract_pubkey( \
                     \"$input\", headerMode=False, n0inv128Enable=$n0inv128_enable));"
-        /usr/bin/env python -c "$pycmd" > $output
+        /usr/bin/env python2 -c "$pycmd" > $output
     fi
 }
 
